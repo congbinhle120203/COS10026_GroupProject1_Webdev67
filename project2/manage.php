@@ -18,7 +18,7 @@ if (!isset($_SESSION["username"])) {
     exit();
 }
 
-$page_title = "Manage EOIs | Solstice Community Energy";
+$page_title = "Manage EOIs";
 $page_description = "Manage Expressions of Interest";
 $page_author = "Bach Gia Huy & Duy - Group 03 (Webdev67)";
 $body_class = "page-manage";
@@ -152,11 +152,11 @@ $order_column = in_array($user_sort, $safe_sort_columns) ? $user_sort : "EOInumb
         <h1>Manage Expressions of Interest</h1>
         <p>Review, filter, and manage incoming applications.</p>
       </div>
-      <a href="logout.php" class="button btn-logout">Log Out</a>
+      <a href="logout.php" class="button" style="background-color: #dc3545; border-color: #dc3545; color: white;">Log Out</a>
     </header>
 
     <!-- Filter Form (RWP-163) -->
-    <section class="manage-filters">
+    <div class="manage-filters">
         <form action="manage.php" method="GET">
             <div class="filter-group">
                 <div class="filter-item">
@@ -187,10 +187,10 @@ $order_column = in_array($user_sort, $safe_sort_columns) ? $user_sort : "EOInumb
                 </div>
             </div>
         </form>
-    </section>
+    </div>
 
     <!-- Data Table (RWP-161 & RWP-163) -->
-    <section class="manage-results">
+    <div class="manage-results">
         <?php
         if (!$conn) {
             echo "<p class='db-notice'>Database connection failed.</p>";
@@ -262,10 +262,10 @@ $order_column = in_array($user_sort, $safe_sort_columns) ? $user_sort : "EOInumb
             }
         }
         ?>
-    </section>
+    </div>
 
     <!-- DUY'S SECTION (RWP-162) -->
-    <section class="manage-actions">
+    <section class="manage-actions" style="margin-top: 3rem; padding-top: 2rem; border-top: 2px solid var(--line);">
         <h2>Manager Actions</h2>
 
         <?php if ($msg !== ""): ?>
@@ -309,6 +309,7 @@ $order_column = in_array($user_sort, $safe_sort_columns) ? $user_sort : "EOInumb
             <input type="number" id="eoi_number" name="eoi_number" min="1" placeholder="e.g. 3" required>
             <label for="new_status">New Status:</label>
             <select id="new_status" name="new_status" required>
+              <option value="">-- Select status --</option>
               <?php foreach ($allowed_status as $s): ?>
                 <option value="<?php echo e($s); ?>"><?php echo e($s); ?></option>
               <?php endforeach; ?>

@@ -2,11 +2,17 @@
 /*
   Acknowledgements:
   Author: Pham Duc Duy (COS10026 Group G03 / Webdev67)
+  Jira Task: RWP-155, RWP-156
   Target: apply.php - Job Application Form for Solstice Community Energy
   Enhancement: sticky form - when process_eoi.php finds errors, it stores the
   errors and the typed values in $_SESSION and sends the user back here.
   References: W3C HTML5 Specification, MDN Web Docs, Swinburne COS10026 Project Guidelines.
+
+  GenAI Usage Disclosure:
+  - Tool Used: Gemini
+  - Prompt Used: "Guide to convert apply.html to apply.php with sticky form helpers using $_SESSION to repopulate text inputs, radio buttons, checkboxes, and select options after validation errors."
 */
+
 $page_title       = "Apply";
 $page_description = "Apply for a role at Solstice Community Energy, a fictional renewable energy company.";
 $page_author      = "Pham Duc Duy";

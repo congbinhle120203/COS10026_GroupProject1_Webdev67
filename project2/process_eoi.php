@@ -1,4 +1,18 @@
 <?php
+/*
+  Acknowledgements:
+  Author: Pham Duc Duy (COS10026 Group G03 / Webdev67)
+  Jira Task: RWP-155, RWP-156, RWP-157, RWP-158
+  Target: process_eoi.php - Server-side EOI validation and MySQL insertion for Solstice Community Energy
+  Enhancements:
+  - Sticky form: saves validation errors and submitted values into $_SESSION before redirecting back to apply.php.
+  - Duplicate check: prevents submitting multiple applications with the same email for the same job reference.
+  References: PHP Manual (mysqli prepared statements, filter_var), Swinburne COS10026 Project Guidelines.
+
+  GenAI Usage Disclosure:
+  - Tool Used: Gemini
+  - Prompt Used: "Prepared statement INSERT into the eoi table, duplicate email and job_ref check, and sticky form session handling in process_eoi.php."
+*/
 session_start();
 // i. Block direct access if not POST or required field is missing
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
