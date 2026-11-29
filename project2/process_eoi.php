@@ -202,7 +202,7 @@ include "nav.inc";
     <div class="container page-section">
       <?php if (empty($errors) && $eoi_number !== null): ?>
         <h1 class="page-intro">Application Submitted</h1>
-        <div class="form-message">
+        <div class="form-message2">
           <p>Application submitted. Your EOI number is: <strong><?php echo $eoi_number; ?></strong></p>
         </div>
         <p><a class="button" href="jobs.php">Back to Jobs</a></p>

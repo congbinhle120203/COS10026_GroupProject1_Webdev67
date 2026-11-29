@@ -152,7 +152,7 @@ $order_column = in_array($user_sort, $safe_sort_columns) ? $user_sort : "EOInumb
         <h1>Manage Expressions of Interest</h1>
         <p>Review, filter, and manage incoming applications.</p>
       </div>
-      <a href="logout.php" class="button" style="background-color: #dc3545; border-color: #dc3545; color: white;">Log Out</a>
+      <a href="logout.php" class="button btn-logout">Log Out</a>
     </header>
 
     <!-- Filter Form (RWP-163) -->
@@ -265,7 +265,7 @@ $order_column = in_array($user_sort, $safe_sort_columns) ? $user_sort : "EOInumb
     </section>
 
     <!-- DUY'S SECTION (RWP-162) -->
-    <section class="manage-actions" style="margin-top: 3rem; padding-top: 2rem; border-top: 2px solid var(--line);">
+    <section class="manage-actions">
         <h2>Manager Actions</h2>
 
         <?php if ($msg !== ""): ?>

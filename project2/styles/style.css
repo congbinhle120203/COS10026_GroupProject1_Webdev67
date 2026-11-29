@@ -1259,6 +1259,17 @@ html {
   margin: 0 auto 1.5rem auto;
 }
 
+.page-apply .form-message2 {
+  margin: 1em 0;
+  padding: 0.8em 1em;
+  color: var(--ink);
+  background-color: #fdf3dc;
+  border-left: 5px solid var(--accent);
+  border-radius: var(--radius);
+  text-align: left;
+}
+
+
 /* ==========================================================================
    8. PAGE: about.html (Owner: Vu Duc Thai An - Scope: .page-about)
    ========================================================================== */
@@ -1820,8 +1831,23 @@ html {
     max-width: 100%;
   }
 }
+}
 
+@media (max-width: 768px) {
+  .page-manage .manage-header {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 1.5rem;
+  }
 
+  .page-manage .filter-group {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .page-manage .manage-actions {
+    grid-template-columns: 1fr;
+  }
 }
 
 
@@ -1867,6 +1893,7 @@ html {
   border-left: 5px solid var(--accent);
   border-radius: var(--radius);
 }
+
 
 /* "We are hiring for 2 open roles right now." in the hero */
 .page-home .open-roles {
@@ -1938,11 +1965,50 @@ html {
 12. PAGE: manage.php (Owner: Bach Gia Huy & Duy - Scope: .page-manage)
    ========================================================================== */
 
+/* ---- Header Card ---- */
+.page-manage .manage-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 2rem;
+  padding: 2rem;
+  background-color: var(--surface);
+  background-image: radial-gradient(circle at 95% 10%, var(--sun-glow), transparent 40%);
+  border: 2px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 2px 8px rgba(27, 42, 35, 0.06);
+}
+
+.page-manage .manage-header h1 {
+  margin-bottom: 0.35rem;
+}
+
+.page-manage .manage-header p {
+  margin: 0;
+  color: var(--ink-muted);
+}
+
+.page-manage .btn-logout {
+  background-color: #b91c1c;
+  border-color: #b91c1c;
+  color: var(--on-primary);
+  margin-right: 0;
+  white-space: nowrap;
+}
+
+.page-manage .btn-logout:hover {
+  background-color: #7f1d1d;
+  border-color: #7f1d1d;
+}
+
+/* ---- Filter & Sort Bar (RWP-163) ---- */
 .page-manage .manage-filters {
-  background-color: var(--bg);
+  background-color: var(--surface);
   padding: 1.5rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border: 2px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 2px 8px rgba(27, 42, 35, 0.06);
   margin-bottom: 2rem;
 }
 
@@ -1953,37 +2019,201 @@ html {
   align-items: flex-end;
 }
 
+.page-manage .filter-item {
+  flex: 1 1 160px;
+}
+
 .page-manage .filter-item label {
   display: block;
   font-weight: bold;
-  margin-bottom: 0.25rem;
+  margin-bottom: 0.35rem;
+  color: var(--ink);
+}
+
+.page-manage .filter-item input[type="text"],
+.page-manage .filter-item select {
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  font-family: inherit;
+  font-size: 1rem;
+  color: var(--ink);
+  background-color: var(--bg);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.page-manage .filter-item button {
+  font-family: inherit;
+  font-size: 1rem;
+  cursor: pointer;
 }
 
 .page-manage .btn-clear {
-  background-color: var(--line);
+  background-color: transparent;
   color: var(--ink);
+  border: 2px solid var(--ink-muted);
   text-decoration: none;
 }
 
+.page-manage .btn-clear:hover {
+  background-color: var(--ink);
+  border-color: var(--ink);
+  color: var(--on-primary);
+}
 
-
-.page-manage .manage-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 2rem;
-  padding: 2rem;
+/* ---- EOI Results Table (RWP-161 & RWP-163) ---- */
+.page-manage .manage-results {
   background-color: var(--surface);
+  padding: 1.5rem;
   border: 2px solid var(--line);
   border-radius: var(--radius-lg);
   box-shadow: 0 2px 8px rgba(27, 42, 35, 0.06);
 }
 
-.page-manage .manage-header h1 {
-  margin-bottom: 0.5rem;
-}
-
-.page-manage .manage-header p {
+.page-manage .manage-results > p {
   margin: 0;
   color: var(--ink-muted);
+}
+
+.page-manage .table-wrap {
+  overflow-x: auto;
+}
+
+.page-manage .data-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.page-manage .data-table th,
+.page-manage .data-table td {
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--line);
+  text-align: left;
+}
+
+.page-manage .data-table thead th {
+  background-color: var(--primary);
+  color: var(--on-primary);
+}
+
+.page-manage .data-table tbody tr:nth-child(even) {
+  background-color: var(--bg);
+}
+
+.page-manage .data-table tbody tr:hover {
+  background-color: #fdf3d6;
+}
+
+/* ---- Manager Actions: Delete & Change Status (RWP-162, Duy) ---- */
+.page-manage .manage-actions {
+  margin-top: 2.5rem;
+  padding-top: 2rem;
+  border-top: 2px solid var(--line);
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.5rem;
+}
+
+.page-manage .manage-actions > h2,
+.page-manage .manage-actions > .form-message {
+  grid-column: 1 / -1;
+  margin-bottom: 0;
+}
+
+/* Error and Delete Confirmation Alerts */
+.page-manage .manage-actions .form-message[role="alert"] {
+  background-color: #fef2f2;
+  border-left-color: #b91c1c;
+}
+
+.page-manage .manage-actions .form-message form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin-top: 0.75rem;
+}
+
+.page-manage .manage-actions .form-message button[type="submit"] {
+  background-color: #b91c1c;
+  border-color: #b91c1c;
+  font-family: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.page-manage .manage-actions .form-message button[type="submit"]:hover {
+  background-color: #7f1d1d;
+  border-color: #7f1d1d;
+}
+
+/* Action Form Cards */
+.page-manage .manage-action-form {
+  background-color: var(--surface);
+  padding: 1.5rem;
+  border: 2px solid var(--line);
+  border-top: 5px solid var(--primary);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 2px 8px rgba(27, 42, 35, 0.06);
+}
+
+/* Highlight Delete card with red top accent */
+.page-manage .manage-action-form:first-of-type {
+  border-top-color: #b91c1c;
+}
+
+.page-manage .manage-action-form fieldset {
+  border: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.page-manage .manage-action-form legend {
+  width: 100%;
+  padding: 0 0 0.6rem;
+  margin-bottom: 0.5rem;
+  font-size: 1.15rem;
+  font-weight: bold;
+  color: var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+
+.page-manage .manage-action-form label {
+  font-weight: bold;
+  color: var(--ink);
+  margin-top: 0.25rem;
+}
+
+.page-manage .manage-action-form input[type="text"],
+.page-manage .manage-action-form input[type="number"],
+.page-manage .manage-action-form select {
+  width: 100%;
+  padding: 0.6rem 0.8rem;
+  font-family: inherit;
+  font-size: 1rem;
+  color: var(--ink);
+  background-color: var(--bg);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.page-manage .manage-action-form button[type="submit"] {
+  align-self: flex-start;
+  margin-top: 0.5rem;
+  font-family: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.page-manage .manage-action-form:first-of-type button[type="submit"] {
+  background-color: #b91c1c;
+  border-color: #b91c1c;
+}
+
+.page-manage .manage-action-form:first-of-type button[type="submit"]:hover {
+  background-color: #7f1d1d;
+  border-color: #7f1d1d;
 }
