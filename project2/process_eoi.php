@@ -1,4 +1,19 @@
 <?php
+/*
+  Acknowledgements:
+  Author: Pham Duc Duy (COS10026 Group G03 / Webdev67)
+  Jira Task: RWP-155, RWP-156, RWP-157, RWP-158
+  Target: process_eoi.php - Server-side EOI validation and MySQL insertion for Solstice Community Energy
+  Enhancements:
+  - Sticky form: saves validation errors and submitted values into $_SESSION before redirecting back to apply.php.
+  - Duplicate check: prevents submitting multiple applications with the same email for the same job reference.
+  References: PHP Manual (mysqli prepared statements, filter_var), Swinburne COS10026 Project Guidelines.
+
+  GenAI Usage Disclosure:
+  - Tool Used: Gemini
+  - Prompt Used: "Prepared statement INSERT into the eoi table, duplicate email and job_ref check, and sticky form session handling in process_eoi.php."
+*/
+session_start();
 // i. Block direct access if not POST or required field is missing
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     header("Location: apply.php");
@@ -127,7 +142,7 @@ if (!$conn) {
         }
     }
 
-    // iv & v. CREATE TABLE IF NOT EXISTS eoi & INSERT with prepared statement
+    // iv. Create eoi table if not exists
     if (empty($errors)) {
         $create_sql = "CREATE TABLE IF NOT EXISTS eoi (
             EOInumber INT AUTO_INCREMENT PRIMARY KEY,
@@ -148,6 +163,21 @@ if (!$conn) {
         )";
         mysqli_query($conn, $create_sql);
 
+    // Enhancement: block duplicate applications (same email + same job)
+        $stmt_dup = mysqli_prepare($conn, "SELECT EOInumber FROM eoi WHERE email = ? AND job_ref = ?");
+        if ($stmt_dup) {
+            mysqli_stmt_bind_param($stmt_dup, "ss", $email, $job_ref);
+            mysqli_stmt_execute($stmt_dup);
+            mysqli_stmt_store_result($stmt_dup);
+            if (mysqli_stmt_num_rows($stmt_dup) > 0) {
+                $errors[] = "You have already applied for job $job_ref with this email.";
+            }
+            mysqli_stmt_close($stmt_dup);
+        }
+    }
+
+    // v. INSERT with prepared statement only if no errors (including duplicate check)
+    if (empty($errors)) {
         $stmt = mysqli_prepare($conn, "INSERT INTO eoi (job_ref, first_name, last_name, date_of_birth, gender, street_address, suburb_town, state, postcode, email, phone, skills, other_skills) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
         if ($stmt) {
             mysqli_stmt_bind_param($stmt, "sssssssssssss", $job_ref, $first_name, $last_name, $date_of_birth, $gender, $street_address, $suburb_town, $state, $postcode, $email, $phone, $skills, $other_skills);
@@ -165,6 +195,14 @@ if (!$conn) {
     mysqli_close($conn);
 }
 
+// Enhancement: sticky form - send errors and old input back to apply.php
+if (!empty($errors)) {
+    $_SESSION['eoi_errors'] = $errors;
+    $_SESSION['eoi_old']    = $_POST;
+    header("Location: apply.php");
+    exit();
+}
+
 $page_title       = "EOI Confirmation";
 $page_description = "Expression of Interest submission status.";
 $page_author      = "Pham Duc Duy";
@@ -178,7 +216,7 @@ include "nav.inc";
     <div class="container page-section">
       <?php if (empty($errors) && $eoi_number !== null): ?>
         <h1 class="page-intro">Application Submitted</h1>
-        <div class="form-message">
+        <div class="form-message2">
           <p>Application submitted. Your EOI number is: <strong><?php echo $eoi_number; ?></strong></p>
         </div>
         <p><a class="button" href="jobs.php">Back to Jobs</a></p>
