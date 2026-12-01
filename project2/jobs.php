@@ -7,7 +7,7 @@
  *
 - GenAI Usage Disclosure:
 - Tool Used: Gemini
-- Prompt Used: "Integrate featured role ordering, posted_date, live EOI applicant counts, and a sidebar quick-jump menu into jobs.php using existing styles/style.css classes."
+- Prompt Used: "Integrate featured role ordering, posted_date, and live EOI applicant counts into jobs.php using existing styles/style.css classes."
  */
 
 $page_title = "Jobs";
@@ -172,22 +172,6 @@ include "nav.inc";
 
       <!-- Sidebar -->
       <aside class="jobs-sidebar" aria-label="Application process and benefits">
-        <?php if (count($jobs_list) > 0): ?>
-          <h2>Jump to Role</h2>
-          <ul>
-            <?php foreach ($jobs_list as $nav_job):
-              $nav_ref = htmlspecialchars($nav_job['job_ref'], ENT_QUOTES, 'UTF-8');
-              $nav_title = htmlspecialchars($nav_job['title'], ENT_QUOTES, 'UTF-8');
-            ?>
-              <li>
-                <a href="#job-<?php echo $nav_ref; ?>">
-                  <strong><?php echo $nav_ref; ?></strong> &mdash; <?php echo $nav_title; ?>
-                </a>
-              </li>
-            <?php endforeach; ?>
-          </ul>
-        <?php endif; ?>
-
         <h2>How to Apply</h2>
         <p>Follow these steps to submit your Expression of Interest:</p>
         <ol>
