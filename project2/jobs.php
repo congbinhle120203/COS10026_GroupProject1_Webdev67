@@ -7,7 +7,7 @@
  *
 - GenAI Usage Disclosure:
 - Tool Used: Gemini
-- Prompt Used: "Convert my jobs.html to PHP format, while making it consistent with our team requirements."
+- Prompt Used: "Integrate featured role ordering, posted_date, live EOI applicant counts, and a sidebar quick-jump menu into jobs.php using existing styles/style.css classes."
  */
 
 $page_title = "Jobs";
@@ -19,6 +19,27 @@ $page_css = "";
 require_once "settings.php";
 require_once "functions.inc";
 $conn = db_connect($host, $user, $pwd, $sql_db);
+
+// Fetch jobs (featured roles first) and live EOI counts per job_ref
+$jobs_list = [];
+$eoi_counts = [];
+
+if ($conn) {
+    $job_query = "SELECT * FROM jobs ORDER BY is_featured DESC, job_ref ASC";
+    $job_result = mysqli_query($conn, $job_query);
+    if ($job_result) {
+        while ($row = mysqli_fetch_assoc($job_result)) {
+            $jobs_list[] = $row;
+        }
+    }
+
+    $count_result = mysqli_query($conn, "SELECT job_ref, COUNT(*) AS total FROM eoi GROUP BY job_ref");
+    if ($count_result) {
+        while ($c_row = mysqli_fetch_assoc($count_result)) {
+            $eoi_counts[$c_row['job_ref']] = (int)$c_row['total'];
+        }
+    }
+}
 
 include "header.inc";
 include "nav.inc";
@@ -34,36 +55,52 @@ include "nav.inc";
     </header>
 
     <div class="jobs-layout">
-      
+
       <div class="jobs-main">
         <?php if (!$conn) { ?>
           <p class="db-notice">Job listings are not available right now. Please try again later.</p>
-        <?php } else { 
-          $job_query = "SELECT * FROM jobs ORDER BY job_ref ASC";
-          $job_result = mysqli_query($conn, $job_query);
+        <?php } elseif (count($jobs_list) > 0) {
+          foreach ($jobs_list as $job) {
+              $ref = htmlspecialchars($job['job_ref'], ENT_QUOTES, 'UTF-8');
+              $title = htmlspecialchars($job['title'], ENT_QUOTES, 'UTF-8');
+              $location = htmlspecialchars($job['location'], ENT_QUOTES, 'UTF-8');
+              $salary_min = number_format((float)$job['salary_min']);
+              $salary_max = number_format((float)$job['salary_max']);
+              $super_rate = htmlspecialchars($job['super_rate'], ENT_QUOTES, 'UTF-8');
+              $reports_to = htmlspecialchars($job['reports_to'], ENT_QUOTES, 'UTF-8');
+              $overview = nl2br(htmlspecialchars($job['overview'], ENT_QUOTES, 'UTF-8'));
 
-          if ($job_result && mysqli_num_rows($job_result) > 0) {
-              while ($job = mysqli_fetch_assoc($job_result)) {
-                  $ref = htmlspecialchars($job['job_ref']);
-                  $title = htmlspecialchars($job['title']);
-                  $location = htmlspecialchars($job['location']);
-                  $salary_min = number_format((float)$job['salary_min']);
-                  $salary_max = number_format((float)$job['salary_max']);
-                  $super_rate = htmlspecialchars($job['super_rate']);
-                  $reports_to = htmlspecialchars($job['reports_to']);
-                  $overview = nl2br(htmlspecialchars($job['overview']));
-          ?>
+              $is_featured = !empty($job['is_featured']);
+              $badge_text = $is_featured ? "Featured · " . $ref : $ref;
+
+              $posted_formatted = (!empty($job['posted_date']) && $job['posted_date'] !== '0000-00-00')
+                  ? htmlspecialchars(date('d M Y', strtotime($job['posted_date'])), ENT_QUOTES, 'UTF-8')
+                  : '';
+
+              $app_count = $eoi_counts[$job['job_ref']] ?? 0;
+              if ($app_count === 0) {
+                  $app_label = "Be the first to apply";
+              } elseif ($app_count === 1) {
+                  $app_label = "1 application received";
+              } else {
+                  $app_label = $app_count . " applications received";
+              }
+        ?>
           <!-- Dynamic Job Card -->
           <section class="job-card" id="job-<?php echo $ref; ?>" aria-labelledby="title-<?php echo $ref; ?>">
             <div class="job-card-header">
               <h2 id="title-<?php echo $ref; ?>"><?php echo $title; ?></h2>
-              <span class="job-ref" title="5-Character Job Reference Number"><?php echo $ref; ?></span>
+              <span class="job-ref" title="5-Character Job Reference Number"><?php echo $badge_text; ?></span>
             </div>
             <ul class="job-meta">
               <li><strong>Reference:</strong> <?php echo $ref; ?></li>
               <li><strong>Location:</strong> <?php echo $location; ?></li>
               <li><strong>Salary:</strong> A$<?php echo $salary_min; ?> - <?php echo $salary_max; ?> + <?php echo $super_rate; ?>% super annually</li>
               <li><strong>Reports to:</strong> <?php echo $reports_to; ?></li>
+              <?php if ($posted_formatted !== ''): ?>
+                <li><strong>Posted:</strong> <?php echo $posted_formatted; ?></li>
+              <?php endif; ?>
+              <li><strong>Applications:</strong> <?php echo htmlspecialchars($app_label, ENT_QUOTES, 'UTF-8'); ?></li>
             </ul>
 
             <h3>Role Overview</h3>
@@ -73,14 +110,14 @@ include "nav.inc";
             <ol>
               <?php
               $resp_stmt = mysqli_prepare($conn, "SELECT item_text FROM job_responsibilities WHERE job_ref = ? ORDER BY sort_order ASC");
-              
+
               if ($resp_stmt) {
                   mysqli_stmt_bind_param($resp_stmt, "s", $job['job_ref']);
                   mysqli_stmt_execute($resp_stmt);
                   $resp_result = mysqli_stmt_get_result($resp_stmt);
 
                   while ($resp = mysqli_fetch_assoc($resp_result)) {
-                      echo "<li>" . htmlspecialchars($resp['item_text']) . "</li>\n";
+                      echo "<li>" . htmlspecialchars($resp['item_text'], ENT_QUOTES, 'UTF-8') . "</li>\n";
                   }
                   mysqli_stmt_close($resp_stmt);
               } else {
@@ -93,15 +130,15 @@ include "nav.inc";
             <ul>
               <?php
               $req_stmt = mysqli_prepare($conn, "SELECT req_type, item_text FROM job_requirements WHERE job_ref = ? ORDER BY req_type ASC, item_id ASC");
-              
+
               if ($req_stmt) {
                   mysqli_stmt_bind_param($req_stmt, "s", $job['job_ref']);
                   mysqli_stmt_execute($req_stmt);
                   $req_result = mysqli_stmt_get_result($req_stmt);
 
                   while ($req = mysqli_fetch_assoc($req_result)) {
-                      $type = htmlspecialchars($req['req_type']);
-                      $text = htmlspecialchars($req['item_text']);
+                      $type = htmlspecialchars($req['req_type'], ENT_QUOTES, 'UTF-8');
+                      $text = htmlspecialchars($req['item_text'], ENT_QUOTES, 'UTF-8');
                       echo "<li><strong>" . $type . ":</strong> " . $text . "</li>\n";
                   }
                   mysqli_stmt_close($req_stmt);
@@ -117,12 +154,10 @@ include "nav.inc";
               </a>
             </div>
           </section>
-          <?php
-              }
-          } else {
-              echo "<p>There are currently no open roles available. Please check back soon.</p>";
+        <?php
           }
-          mysqli_close($conn);
+        } else {
+            echo "<p>There are currently no open roles available. Please check back soon.</p>";
         }
         ?>
 
@@ -134,9 +169,25 @@ include "nav.inc";
           </p>
         </section>
       </div>
-        
+
       <!-- Sidebar -->
       <aside class="jobs-sidebar" aria-label="Application process and benefits">
+        <?php if (count($jobs_list) > 0): ?>
+          <h2>Jump to Role</h2>
+          <ul>
+            <?php foreach ($jobs_list as $nav_job):
+              $nav_ref = htmlspecialchars($nav_job['job_ref'], ENT_QUOTES, 'UTF-8');
+              $nav_title = htmlspecialchars($nav_job['title'], ENT_QUOTES, 'UTF-8');
+            ?>
+              <li>
+                <a href="#job-<?php echo $nav_ref; ?>">
+                  <strong><?php echo $nav_ref; ?></strong> &mdash; <?php echo $nav_title; ?>
+                </a>
+              </li>
+            <?php endforeach; ?>
+          </ul>
+        <?php endif; ?>
+
         <h2>How to Apply</h2>
         <p>Follow these steps to submit your Expression of Interest:</p>
         <ol>
@@ -157,4 +208,9 @@ include "nav.inc";
   </div>
 </main>
 
-<?php include("footer.inc"); ?>
+<?php
+if ($conn) {
+    mysqli_close($conn);
+}
+include("footer.inc");
+?>
