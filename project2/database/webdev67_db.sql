@@ -11,7 +11,7 @@
 --   3. jobs, job_responsibilities, job_requirements      (Binh core, Huy lists)
 --   4. eoi table          -> Duy  (process_eoi.php also creates it in code)
 --   5. users table        -> manage.php / login owner
---   6. about table        -> An
+--   6. members, quotes, member_tasks tables  -> An
 --
 -- HOW TO ADD YOUR TABLE: git pull, then edit THIS file by hand in your
 -- section (DROP TABLE IF EXISTS, CREATE TABLE, INSERT). Import it to test,
@@ -221,7 +221,7 @@ VALUES ('admin', '$2y$12$/D1lmq06FS9VWsaysgN53.VLQVUEoKagnvl2vmZvIrQT6.tmalki.')
 
 
 
--- 6. ABOUT TABLE    -> An (about.php)
+--   6. members, quotes, member_tasks tables  -> An
 
 -- RWP-164: the old single about table was split into 3 normalised tables.
 --   members  -    one row per person (name, student id, role, short name)
@@ -292,22 +292,29 @@ INSERT INTO member_tasks (member_id, part, task_text, sort_order) VALUES
 (1, 1, 'Writes the shared base of styles.css', 2),
 (1, 1, 'Sets up and manages the Jira board', 3),
 (1, 1, 'Responsible for the final check and the ZIP submission on Canvas', 4),
-(1, 2, 'Owns index.php and search.php', 1),
-(1, 2, 'Writes the shared include files, settings.php and functions.inc', 2),
-(1, 2, 'Writes the database script', 3),
+(1, 2, 'Owns index.php: home page loaded from MySQL (stats, facilities, featured jobs, FAQ)', 1),
+(1, 2, 'Builds the job search (search.php): multi-word, prepared statement, sort allow-list', 2),
+(1, 2, 'Writes the shared includes, settings.php, functions.inc and the .htaccess rules', 3),
+(1, 2, 'Writes the database script and leads the team: Jira sprints, reviewed pull requests, final integration', 4),
 -- An
 (2, 1, 'Owns about.html', 1),
 (2, 1, 'Collects each member first-language quote with its English translation', 2),
-(2, 2, 'Owns about.php', 1),
-(2, 2, 'Builds the members, quotes and member_tasks tables and loads this page from MySQL', 2),
+(2, 2, 'Owns about.php and loads it from MySQL (members, quotes, member_tasks)', 1),
+(2, 2, 'Builds the staff login and logout: hashed password, prepared statement, 3-attempt lock, session', 2),
+(2, 2, 'Creates the users table', 3),
+(2, 2, 'Documentation lead: meeting minutes, README and slides', 4),  
 -- Huy
 (3, 1, 'Owns jobs.html', 1),
 (3, 1, 'Writes the Aboriginal and Torres Strait Islander inclusion statement and places it on the site', 2),
 (3, 1, 'Posts group questions on the Canvas discussion board', 3),
-(3, 2, 'Owns jobs.php', 1),
-(3, 2, 'Builds the jobs tables and loads the jobs page from MySQL', 2),
+(3, 2, 'Owns jobs.php: job listings loaded from MySQL', 1),
+(3, 2, 'Builds the job_responsibilities and job_requirements tables', 2),
+(3, 2, 'manage.php: lists all EOIs, by job reference and by applicant name (RWP-161)', 3),
+(3, 2, 'manage.php: manager chooses the sort field, using an allow-list (RWP-163)', 4),
 -- Duy
 (4, 1, 'Owns apply.html', 1),
 (4, 1, 'Tests every validation rule', 2),
-(4, 2, 'Owns apply.php and process_eoi.php', 1),
-(4, 2, 'Builds the eoi table and checks the form on the server', 2);
+(4, 2, 'Owns apply.php and process_eoi.php: server-side validation and prepared INSERT', 1),
+(4, 2, 'Builds the eoi table, with a sticky form and a duplicate application check', 2),
+(4, 2, 'manage.php: delete all EOIs by job reference (with confirm step) and change EOI status (RWP-162)', 3),
+(4, 2, 'QA and Database lead: reviews pull requests and keeps one clean SQL file', 4);
