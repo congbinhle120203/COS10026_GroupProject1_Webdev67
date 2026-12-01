@@ -15,7 +15,9 @@
 //   - The company, figures and info on this page are fictional except for the team members.
 //   - Group photo: photo of the team members and our teacher taken by a classmate.
 //   - GenAI: assisted by Claude (Anthropic), reviewed and tested by me.
-//     Prompt: "Convert my about.html to PHP and load the member contributions from MySQL"
+//     Prompt 1: "Convert my about.html to PHP and load the member contributions from MySQL"
+//     Prompt 2: "Normalise the about table into members, quotes and member_tasks,
+//     and update about.php with a JOIN"
 
 
 $page_title       = "About";
