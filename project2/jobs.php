@@ -7,7 +7,7 @@
  *
 - GenAI Usage Disclosure:
 - Tool Used: Gemini
-- Prompt Used: "Integrate featured role ordering, posted_date, and live EOI applicant counts into jobs.php using existing styles/style.css classes."
+- Prompt Used: "Integrate featured role ordering, posted_date, live EOI applicant counts, and search.php form into jobs.php using existing styles/style.css classes."
  */
 
 $page_title = "Jobs";
@@ -52,6 +52,20 @@ include "nav.inc";
       <p class="jobs-intro">
         Join our renewable energy digital team to help build community-owned solar microgrids, real-time telemetry platforms, and utility-scale battery storage across Australia.
       </p>
+
+      <!-- Job Search Form connected to search.php -->
+      <form action="search.php" method="get" class="jobs-search-form" role="search" aria-label="Search open roles" style="display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin-top: 1rem;">
+        <label for="jobs-search-q" class="visually-hidden" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0);">Search roles</label>
+        <input
+          type="text"
+          id="jobs-search-q"
+          name="q"
+          placeholder="Search roles by title, skill, or reference (e.g. SCE01)..."
+          required
+          style="flex: 1 1 260px; max-width: 440px; padding: 0.65rem 0.85rem; border: 1px solid #cbd5e1; border-radius: 6px; font: inherit;"
+        >
+        <button type="submit" class="button">Search Roles</button>
+      </form>
     </header>
 
     <div class="jobs-layout">
