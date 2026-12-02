@@ -86,7 +86,7 @@ $conn = db_connect($host, $user, $pwd, $sql_db);   // false if MySQL is down
 | `faqs` | Home page FAQ | Binh |
 | `jobs` | Home page featured roles, `search.php`, `jobs.php` | core fields Binh, page Huy |
 | `job_responsibilities`, `job_requirements` | `jobs.php`, `search.php` (one job has many items, `job_ref` foreign key) | Huy |
-| `eoi` | `process_eoi.php`, `manage.php` | Duy |
+| `eoi` | `process_eoi.php`(creates it if missing), `manage.php` | Duy |
 | `users` | Login for `manage.php` | An |
 | `members`, `member_tasks`, `quotes` | `about.php` member contributions | An |
 
