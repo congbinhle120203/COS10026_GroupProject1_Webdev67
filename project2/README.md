@@ -48,7 +48,7 @@ project2/
     └── images/      Images used by the CSS
 ```
 
-Still to be added: `manage.php` and the login page. See [`TODO.md`](TODO.md).
+
 
 ---
 
