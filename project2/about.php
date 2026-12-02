@@ -5,7 +5,7 @@
 //   WHAT CHANGED FROM PART 1 (about.html)
 //   - Shared head, header/nav and footer come from header.inc, nav.inc, footer.inc.
 //   - These parts are now loaded from MySQL (database webdev67_db):
-//       member contributions and quotes -> about table
+//       member contributions and quotes -> members, quotes and member_tasks tables.
 //   - Links now point to .php pages (for example apply.php).
 //   - If MySQL is not running, the page still loads and shows a short notice
 //     where the live data would be.
@@ -15,7 +15,9 @@
 //   - The company, figures and info on this page are fictional except for the team members.
 //   - Group photo: photo of the team members and our teacher taken by a classmate.
 //   - GenAI: assisted by Claude (Anthropic), reviewed and tested by me.
-//     Prompt: "Convert my about.html to PHP and load the member contributions from MySQL"
+//     Prompt 1: "Convert my about.html to PHP and load the member contributions from MySQL"
+//     Prompt 2: "Normalise the about table into members, quotes and member_tasks,
+//     and update about.php with a JOIN"
 
 
 $page_title       = "About";
@@ -27,10 +29,26 @@ $page_css         = "    h1 { color: #1b2a23; }";
 require_once "settings.php";
 require_once "functions.inc";
 $conn = db_connect($host, $user, $pwd, $sql_db);
-// Read member contribution from the database.
-$members = db_fetch_rows($conn, "SELECT full_name, student_id, role, part1_work, part2_work,
-    quote, quote_language, quote_translation, quote_author
-    FROM about ORDER BY sort_order");
+
+
+// Read members with their quote (JOIN = glue the two tables on member_id).
+$members = db_fetch_rows($conn, "SELECT m.member_id, m.full_name, m.student_id, m.role, m.short_name,
+    q.quote, q.quote_language, q.quote_translation
+    FROM members m
+    JOIN quotes q ON q.member_id = m.member_id
+    ORDER BY m.member_id");
+// "members m" and "quotes q" are aliases (nicknames) defined in FROM/JOIN.
+// MySQL reads 'FROM' first, so m.full_name in SELECT means members.full_name.
+// We need the shortcuts because both tables have a member_id column so the code is cleaner.
+
+
+
+// Read every task once. The loop below picks the rows for each member and part.
+$tasks = db_fetch_rows($conn, "SELECT member_id, part, task_text
+    FROM member_tasks ORDER BY member_id, part, sort_order");
+if ($tasks === null) { $tasks = []; }
+
+
 
 include "header.inc";
 include "nav.inc";
@@ -142,55 +160,53 @@ include "nav.inc";
 
             <p class="SubTitle">The work we do and the thoughts we share.</p>
 
+            <?php if ($members === null || count($members) == 0) { ?>
+                <p class="db-notice">Member information is not available right now. Please try again later.</p>
+
+            <?php } else { ?>
             <dl class="member-section">
 
                 <!-- Loop to print each member contribution information from database -->
-
-                <?php if ($members === null || count($members) == 0) { ?>
-
-                    <p class="db-notice">Member information is not available right now. Please try again later.</p>
-
-                <?php } else { for ($i = 0; $i < count($members); $i++) { $m = $members[$i]; ?>
+                <?php for ($i = 0; $i < count($members); $i++) { $m = $members[$i]; ?>
                     <div class="member">
+                        <!-- Print student name and id first -->
                         <dt class="member-info">
                             <p class="StudentName"><?php echo e($m['full_name']); ?></p>
                             <p class="StudentID">ID: <?php echo e($m['student_id']); ?></p>
                         </dt>
                         <dd class="contributions">
 
-
                             <p class="member-role"><?php echo e($m['role']); ?></p>
 
-
+                            <!-- loop through each part 1 tasks -->
                             <p class="work-part">Part 1</p>
-
-                            <?php $part1 = explode('|', $m['part1_work']); ?>
                             <ol>
-                                <?php for ($j = 0; $j < count($part1); $j++) { ?>
-                                    <li><?php echo e($part1[$j]); ?></li>
-                                <?php } ?>
+                                <?php for ($j = 0; $j < count($tasks); $j++) {
+                                    if ($tasks[$j]['member_id'] == $m['member_id'] && $tasks[$j]['part'] == 1) { ?>
+                                    <li><?php echo e($tasks[$j]['task_text']); ?></li>
+                                <?php } } ?>
                             </ol>
 
+                            <!-- loop through each part 2 tasks -->
                             <p class="work-part">Part 2</p>
-
-                            <?php $part2 = explode('|', $m['part2_work']); ?>
                             <ol>
-                                <?php for ($j = 0; $j < count($part2); $j++) { ?>
-                                    <li><?php echo e($part2[$j]); ?></li>
-                                <?php } ?>
+                                <?php for ($j = 0; $j < count($tasks); $j++) {
+                                    if ($tasks[$j]['member_id'] == $m['member_id'] && $tasks[$j]['part'] == 2) { ?>
+                                    <li><?php echo e($tasks[$j]['task_text']); ?></li>
+                                <?php } } ?>
                             </ol>
-
 
                         </dd>
                         <dd class="quote">
                             <p lang="<?php echo e($m['quote_language']); ?>">"<?php echo e($m['quote']); ?>"</p>
                             <p>"<?php echo e($m['quote_translation']); ?>"</p>
-                            <p class="quote-author"><?php echo e($m['quote_author']); ?></p>
+                            <p class="quote-author"><?php echo e($m['short_name']); ?></p>
                         </dd>
                     </div>
-                <?php } } ?>
+                <?php } ?>
 
             </dl>
+            <?php } ?>
 
         </section>
 
