@@ -1,12 +1,7 @@
 <?php
 /*
-  footer.inc - shared footer and the closing </body></html> for every page
-  COS10026 Applied Web Project Part 2 - Group Webdev67 (G03)
+  footer.inc - shared footer (Jira, GitHub link, staff login)
   Author: Le Cong Binh (106419738)
-
-  The brief asks for the GitHub link to be on the home page, so it lives here
-  and appears on every page.
-
   GenAI: assisted by Claude (Anthropic), reviewed and tested by me. Prompt: "Shared footer"
 */
 ?>
