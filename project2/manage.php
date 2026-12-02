@@ -7,7 +7,7 @@
  *
 - GenAI Usage Disclosure:
 - Tool Used: Gemini
-- Prompt Used: "Give me the full code for manage.php listing EOIs with filters and allow-list sorting, and simplify manager actions."
+- Prompt Used: "Add case-insensitive job_ref filtering, status filter, ASC/DESC allow-list sorting, status KPI summary bar, and <details> applicant drawer to manage.php."
  */
 
 session_start();
