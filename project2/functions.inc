@@ -2,7 +2,7 @@
 /*
   functions.inc - shared helper functions
   Author: Le Cong Binh (106419738)
-  GenAI: assisted by Claude (Anthropic), reviewed and tested by me. Prompt: "Shared PHP helpers"
+  GenAI: Claude (Anthropic) wrote guide comments and reviewed my code; I wrote the code and fixed the issues found. Prompt: "Guide me through shared database and escaping helpers, then review my code"
 */
 
 // Connect to MySQL; returns false instead of a fatal error if MySQL is down

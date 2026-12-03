@@ -3,7 +3,7 @@
   header.inc - shared <head> and start of <body>
   Author: Le Cong Binh (106419738)
   Set $page_title, $page_description, $page_author, $body_class (and $page_css) before including.
-  GenAI: assisted by Claude (Anthropic), reviewed and tested by me. Prompt: "Shared page template"
+  GenAI: Claude (Anthropic) wrote guide comments and reviewed my code; I wrote the code and fixed the issues found. Prompt: "Guide me through a shared page template with includes, then review my code"
 */
 
 // defaults if a page did not set them
