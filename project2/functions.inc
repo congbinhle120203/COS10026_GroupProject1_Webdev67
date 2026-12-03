@@ -1,17 +1,11 @@
 <?php
 /*
-  functions.inc - small helper functions shared by every page
-  COS10026 Applied Web Project Part 2 - Group Webdev67 (G03)
+  functions.inc - shared helper functions
   Author: Le Cong Binh (106419738)
-
-  Include it near the top of a page:   require_once "functions.inc";
-
   GenAI: assisted by Claude (Anthropic), reviewed and tested by me. Prompt: "Shared PHP helpers"
 */
 
-// Open a MySQL connection. Returns the connection, or false if it fails.
-// PHP 8 normally throws a fatal error when MySQL is down; turning reporting
-// off lets each page check "if (!$conn)" and show a friendly message instead.
+// Connect to MySQL; returns false instead of a fatal error if MySQL is down
 function db_connect($host, $user, $pwd, $sql_db)
 {
     mysqli_report(MYSQLI_REPORT_OFF);
@@ -22,9 +16,7 @@ function db_connect($host, $user, $pwd, $sql_db)
     return $conn;
 }
 
-// Run a SELECT that has no user input and return every row as an array.
-// Returns null when there is no connection or the query fails, so the page
-// can tell "database problem" apart from "no rows".
+// SELECT with no user input -> array of rows (null on error)
 function db_fetch_rows($conn, $sql)
 {
     if (!$conn) {
@@ -36,28 +28,28 @@ function db_fetch_rows($conn, $sql)
     }
     $rows = [];
     while ($row = mysqli_fetch_assoc($result)) {
-        $rows[] = $row;          // add this row to the end of the array
+        $rows[] = $row;
     }
     mysqli_free_result($result);
     return $rows;
 }
 
-// Clean one value typed by a user: the three steps named in the brief.
+// Clean user input (trim, stripslashes, htmlspecialchars)
 function clean_input($data)
 {
-    $data = trim($data);              // remove spaces at both ends
-    $data = stripslashes($data);      // remove backslashes
-    $data = htmlspecialchars($data);  // turn < > & " into harmless text
+    $data = trim($data);
+    $data = stripslashes($data);
+    $data = htmlspecialchars($data);
     return $data;
 }
 
-// Escape text before printing it into HTML (stops HTML/JavaScript injection).
+// Escape output (XSS)
 function e($text)
 {
     return htmlspecialchars((string) $text, ENT_QUOTES, "UTF-8");
 }
 
-// 12.5 -> "12.5", 5.0 -> "5" (drop a trailing .0 for display)
+// 5.0 -> "5", 12.5 -> "12.5"
 function format_number($number)
 {
     return rtrim(rtrim(number_format((float) $number, 1), "0"), ".");

@@ -7,7 +7,7 @@
  *
 - GenAI Usage Disclosure:
 - Tool Used: Gemini
-- Prompt Used: "Give me the full code for manage.php listing EOIs with filters and allow-list sorting, and simplify manager actions."
+- Prompt Used: "Add case-insensitive job_ref filtering, status filter, ASC/DESC allow-list sorting, status KPI summary bar, and <details> applicant drawer to manage.php."
  */
 
 session_start();
@@ -136,14 +136,21 @@ include "header.inc";
 include "nav.inc";
 
 // --- FILTER & SORT LOGIC (RWP-163) ---
-$job_ref_filter = isset($_GET['job_ref']) ? trim($_GET['job_ref']) : "";
+$job_ref_filter = isset($_GET['job_ref']) ? strtoupper(trim($_GET['job_ref'])) : "";
 $first_name_filter = isset($_GET['first_name']) ? trim($_GET['first_name']) : "";
 $last_name_filter = isset($_GET['last_name']) ? trim($_GET['last_name']) : "";
-$user_sort = isset($_GET['sort_by']) ? $_GET['sort_by'] : "EOInumber";
 
-// Allow-list for secure sorting
+$safe_statuses = ["New", "Current", "Final"];
+$raw_status_filter = isset($_GET['status']) ? trim($_GET['status']) : "";
+$status_filter = in_array($raw_status_filter, $safe_statuses, true) ? $raw_status_filter : "";
+
+$user_sort = isset($_GET['sort_by']) ? $_GET['sort_by'] : "EOInumber";
+$user_dir = isset($_GET['sort_dir']) ? strtoupper(trim($_GET['sort_dir'])) : "ASC";
+
+// Allow-lists for secure sorting (column and direction)
 $safe_sort_columns = ["EOInumber", "job_ref", "first_name", "last_name", "status"];
-$order_column = in_array($user_sort, $safe_sort_columns) ? $user_sort : "EOInumber";
+$order_column = in_array($user_sort, $safe_sort_columns, true) ? $user_sort : "EOInumber";
+$order_dir = ($user_dir === "DESC") ? "DESC" : "ASC";
 ?>
 
 <main id="main">
@@ -163,7 +170,7 @@ $order_column = in_array($user_sort, $safe_sort_columns) ? $user_sort : "EOInumb
             <div class="filter-group">
                 <div class="filter-item">
                     <label for="job_ref">Job Ref:</label>
-                    <input type="text" name="job_ref" id="job_ref" value="<?php echo e($job_ref_filter); ?>" placeholder="e.g. SCE01">
+                    <input type="text" name="job_ref" id="job_ref" maxlength="5" value="<?php echo e($job_ref_filter); ?>" placeholder="e.g. SCE01">
                 </div>
                 <div class="filter-item">
                     <label for="first_name">First Name:</label>
@@ -174,6 +181,15 @@ $order_column = in_array($user_sort, $safe_sort_columns) ? $user_sort : "EOInumb
                     <input type="text" name="last_name" id="last_name" value="<?php echo e($last_name_filter); ?>">
                 </div>
                 <div class="filter-item">
+                    <label for="status_filter">Status:</label>
+                    <select name="status" id="status_filter">
+                        <option value="">All Statuses</option>
+                        <?php foreach ($safe_statuses as $st): ?>
+                            <option value="<?php echo e($st); ?>" <?php if($status_filter === $st) echo 'selected'; ?>><?php echo e($st); ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="filter-item">
                     <label for="sort_by">Sort By:</label>
                     <select name="sort_by" id="sort_by">
                         <option value="EOInumber" <?php if($order_column == 'EOInumber') echo 'selected'; ?>>EOI Number</option>
@@ -181,6 +197,13 @@ $order_column = in_array($user_sort, $safe_sort_columns) ? $user_sort : "EOInumb
                         <option value="first_name" <?php if($order_column == 'first_name') echo 'selected'; ?>>First Name</option>
                         <option value="last_name" <?php if($order_column == 'last_name') echo 'selected'; ?>>Last Name</option>
                         <option value="status" <?php if($order_column == 'status') echo 'selected'; ?>>Status</option>
+                    </select>
+                </div>
+                <div class="filter-item">
+                    <label for="sort_dir">Order:</label>
+                    <select name="sort_dir" id="sort_dir">
+                        <option value="ASC" <?php if($order_dir == 'ASC') echo 'selected'; ?>>Ascending</option>
+                        <option value="DESC" <?php if($order_dir == 'DESC') echo 'selected'; ?>>Descending</option>
                     </select>
                 </div>
                 <div class="filter-item">
@@ -217,8 +240,13 @@ $order_column = in_array($user_sort, $safe_sort_columns) ? $user_sort : "EOInumb
                 $params[] = "%" . $last_name_filter . "%";
                 $types .= "s";
             }
+            if ($status_filter !== "") {
+                $sql .= " AND status = ?";
+                $params[] = $status_filter;
+                $types .= "s";
+            }
 
-            $sql .= " ORDER BY " . $order_column . " ASC";
+            $sql .= " ORDER BY " . $order_column . " " . $order_dir;
             $stmt = mysqli_prepare($conn, $sql);
 
             if ($stmt) {
@@ -230,6 +258,27 @@ $order_column = in_array($user_sort, $safe_sort_columns) ? $user_sort : "EOInumb
                 $result = mysqli_stmt_get_result($stmt);
 
                 if (mysqli_num_rows($result) > 0) {
+                    $eoi_rows = [];
+                    $status_counts = ["New" => 0, "Current" => 0, "Final" => 0];
+
+                    while ($row = mysqli_fetch_assoc($result)) {
+                        $eoi_rows[] = $row;
+                        $st = $row['status'] ?? '';
+                        if (isset($status_counts[$st])) {
+                            $status_counts[$st]++;
+                        }
+                    }
+
+                    $summary_columns = ['EOInumber', 'job_ref', 'first_name', 'last_name', 'email', 'status'];
+
+                    // Result & status summary bar (RWP-161)
+                    echo "<p class='form-message' role='status'>"
+                       . "Showing <strong>" . count($eoi_rows) . "</strong> matching EOI(s) &mdash; "
+                       . "New: <strong>" . $status_counts['New'] . "</strong> | "
+                       . "Current: <strong>" . $status_counts['Current'] . "</strong> | "
+                       . "Final: <strong>" . $status_counts['Final'] . "</strong>"
+                       . "</p>";
+
                     echo "<div class='table-wrap'>";
                     echo "<table class='data-table'>";
                     echo "<thead>
@@ -240,10 +289,11 @@ $order_column = in_array($user_sort, $safe_sort_columns) ? $user_sort : "EOInumb
                                 <th>Last Name</th>
                                 <th>Email</th>
                                 <th>Status</th>
+                                <th>Full Application</th>
                             </tr>
                           </thead><tbody>";
 
-                    while ($row = mysqli_fetch_assoc($result)) {
+                    foreach ($eoi_rows as $row) {
                         echo "<tr>";
                         echo "<td>" . e($row['EOInumber']) . "</td>";
                         echo "<td>" . e($row['job_ref']) . "</td>";
@@ -251,6 +301,21 @@ $order_column = in_array($user_sort, $safe_sort_columns) ? $user_sort : "EOInumb
                         echo "<td>" . e($row['last_name']) . "</td>";
                         echo "<td>" . e($row['email']) . "</td>";
                         echo "<td><strong>" . e($row['status']) . "</strong></td>";
+                        echo "<td><details><summary>View details</summary><ul>";
+
+                        $has_extra = false;
+                        foreach ($row as $col_name => $col_val) {
+                            if (!in_array($col_name, $summary_columns, true) && $col_val !== null && trim((string)$col_val) !== '') {
+                                $has_extra = true;
+                                $label = ucwords(str_replace('_', ' ', $col_name));
+                                echo "<li><strong>" . e($label) . ":</strong> " . e((string)$col_val) . "</li>";
+                            }
+                        }
+                        if (!$has_extra) {
+                            echo "<li><em>No additional details provided.</em></li>";
+                        }
+
+                        echo "</ul></details></td>";
                         echo "</tr>";
                     }
                     echo "</tbody></table>";

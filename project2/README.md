@@ -29,7 +29,10 @@ project2/
 ├── jobs.php         Job descriptions from the jobs tables                             (Huy)
 ├── apply.php        Application form, posts to process_eoi.php                       (Duy)
 ├── process_eoi.php  Server-side validation, saves an EOI, shows the EOI number       (Duy)
+├── manage.php       Search, sort, update, and delete job applications.               (Duy)
 ├── about.php        Team members and contributions from the about table              (An)
+├── login.php        Staff login page to the manage page                              (An)
+├── logout.php       Log out for the manage page that returns to the log in page      (An)
 ├── header.inc       <head> and opening <body>, set by page variables
 ├── nav.inc          Logo, company name and menu (current page marked automatically)
 ├── footer.inc       Footer with Jira and GitHub links
@@ -45,7 +48,7 @@ project2/
     └── images/      Images used by the CSS
 ```
 
-Still to be added: `manage.php` and the login page. See [`TODO.md`](TODO.md).
+
 
 ---
 
@@ -83,9 +86,9 @@ $conn = db_connect($host, $user, $pwd, $sql_db);   // false if MySQL is down
 | `faqs` | Home page FAQ | Binh |
 | `jobs` | Home page featured roles, `search.php`, `jobs.php` | core fields Binh, page Huy |
 | `job_responsibilities`, `job_requirements` | `jobs.php`, `search.php` (one job has many items, `job_ref` foreign key) | Huy |
-| `eoi` | `process_eoi.php` (creates it if missing), `manage.php` | Duy |
-| `users` | Login for `manage.php` | manage owner |
-| `about` | `about.php` member contributions | An |
+| `eoi` | `process_eoi.php`(creates it if missing), `manage.php` | Duy |
+| `users` | Login for `manage.php` | An |
+| `members`, `member_tasks`, `quotes` | `about.php` member contributions | An |
 
 To add or change a table, edit `database/webdev67_db.sql` by hand in your own section, import it to test, and commit only that file. Do not paste a phpMyAdmin export over it. Before submitting, the team leader exports the whole database once.
 
@@ -109,9 +112,9 @@ To add or change a table, edit `database/webdev67_db.sql` by hand in your own se
 | Member | Student ID | Part 2 work |
 |---|---|---|
 | **Le Cong Binh** (Team Leader) | 106419738 | Folder structure, shared includes, `settings.php`, `functions.inc`, database script, `index.php`, `search.php` |
-| **Bach Gia Huy** | 106395993 | `jobs.php`, `job_responsibilities` and `job_requirements` tables |
-| **Pham Duc Duy** | 106684662 | `apply.php`, `process_eoi.php` and the `eoi` table |
-| **Vu Duc Thai An** | 106909446 | `about.php` and the `about` table |
+| **Bach Gia Huy** | 106395993 | `jobs.php`, `job_responsibilities`, `job_requirements` tables and `manage.php: list EOIs` |
+| **Pham Duc Duy** | 106684662 | `apply.php`, `process_eoi.php`, `eoi` table and `manage.php` |
+| **Vu Duc Thai An** | 106909446 | `about.php` and the tables for `about.php` |
 
 Project board (Jira, key `RWP`, label `part2`): https://defesttosiro.atlassian.net/jira/software/projects/RWP/boards/2/backlog
 

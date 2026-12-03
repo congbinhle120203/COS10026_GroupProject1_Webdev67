@@ -77,7 +77,7 @@ if (!$conn) { echo '<p class="db-notice">...</p>'; }
 
 ---
 
-## Not assigned yet: `manage.php` + login (15 marks, the biggest item)
+## `manage.php`: Duy, Huy + `login.php`: An (15 marks, the biggest item)
 
 - [ ] `users` table with `username` (UNIQUE) and `password_hash` (store `password_hash()` values, never plain text). Marker account: `admin` / `admin`.
 - [ ] `login.php`: prepared `SELECT`, `password_verify()`, then `session_regenerate_id(true)`. Lock the account for a few minutes after 3 wrong tries (HD). `logout.php` ends the session.

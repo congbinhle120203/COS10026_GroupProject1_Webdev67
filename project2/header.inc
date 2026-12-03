@@ -1,21 +1,12 @@
 <?php
 /*
-  header.inc - shared <head> and the opening of <body> for every page
-  COS10026 Applied Web Project Part 2 - Group Webdev67 (G03)
+  header.inc - shared <head> and start of <body>
   Author: Le Cong Binh (106419738)
-
-  HOW TO USE (set these variables BEFORE the include line):
-    $page_title       text before " | Solstice Community Energy Careers"
-    $page_description content of the meta description
-    $page_author      content of the meta author (page owner)
-    $body_class       class on <body>, scopes the page CSS (e.g. "page-home")
-    $page_css         optional embedded CSS for that page only
-  Then: include "header.inc"; include "nav.inc";
-
+  Set $page_title, $page_description, $page_author, $body_class (and $page_css) before including.
   GenAI: assisted by Claude (Anthropic), reviewed and tested by me. Prompt: "Shared page template"
 */
 
-// The ?? operator uses the value on the right when the variable was not set
+// defaults if a page did not set them
 $page_title       = $page_title ?? "Home";
 $page_description = $page_description ?? "Careers at Solstice Community Energy, a fictional renewable energy company.";
 $page_author      = $page_author ?? "Group Webdev67";

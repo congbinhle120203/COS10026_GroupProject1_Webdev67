@@ -1065,6 +1065,36 @@ html {
 }
 
 
+/* ---- Job Search Form (RWP-147) ---- */
+.page-jobs .search-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.page-jobs .search-form label {
+  font-weight: bold;
+}
+
+.page-jobs .search-form input[type="search"],
+.page-jobs .search-form input[type="text"] {
+  flex: 1 1 16rem;
+  max-width: 28rem;
+  padding: 0.55rem 0.8rem;
+  font-family: inherit;
+  font-size: 1rem;
+  color: var(--ink);
+  background-color: var(--bg);
+  border: 2px solid var(--ink-muted);
+  border-radius: var(--radius);
+}
+
+.page-jobs .search-form button {
+  cursor: pointer;
+}
+
 
 /* ==========================================================================
    7. PAGE: apply.html (Owner: Pham Duc Duy - Scope: .page-apply)
