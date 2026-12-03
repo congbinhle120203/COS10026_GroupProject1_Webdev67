@@ -76,9 +76,12 @@ if (!preg_match("/^[A-Za-z]{1,20}$/", $last_name)) {
 if (!preg_match("/^(\d{2})\/(\d{2})\/(\d{4})$/", $date_of_birth, $m) || !checkdate((int)$m[2], (int)$m[1], (int)$m[3])) {
     $errors[] = "Date of Birth must be a valid date in dd/mm/yyyy format.";
 } else {
-    $age = (new DateTime())->diff(DateTime::createFromFormat('d/m/Y', $date_of_birth))->y;
-    if ($age < 15 || $age > 80) {
-        $errors[] = "Age must be between 15 and 80.";
+    $dob = DateTime::createFromFormat('d/m/Y', $date_of_birth);
+    if ($dob > new DateTime()) {
+        $errors[] = "Date of Birth cannot be in the future.";
+    } else {
+        $age = $dob->diff(new DateTime())->y;
+        if ($age < 15 || $age > 80) { $errors[] = "Age must be between 15 and 80."; }
     }
 }
 
