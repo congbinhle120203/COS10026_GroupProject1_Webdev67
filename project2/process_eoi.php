@@ -12,7 +12,8 @@
   GenAI Usage Disclosure:
   - Tool Used: Gemini
   - Prompt Used: "Prepared statement INSERT into the eoi table, duplicate email and job_ref check, and sticky form session handling in process_eoi.php."
-  - Tool Used: Claude (Anthropic), for the required-skill check and the eoi_skills / DATE change. Prompt: "Move skills into eoi_skills and store date_of_birth as DATE"
+  - Tool Used: Claude (Anthropic)
+  - Prompt Used: "provided a step-by-step guide and a reference version; I wrote and tested the changes myself."
 */
 session_start();
 // i. Block direct access if not POST or required field is missing

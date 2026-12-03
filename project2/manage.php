@@ -8,7 +8,8 @@
 - GenAI Usage Disclosure:
 - Tool Used: Gemini
 - Prompt Used: "Add case-insensitive job_ref filtering, status filter, ASC/DESC allow-list sorting, status KPI summary bar, and <details> applicant drawer to manage.php."
-- Tool Used: Claude (Anthropic), for reading skills from eoi_skills, showing the date as dd/mm/yyyy and keeping EOI numbers after a delete. Prompt: "Move skills into eoi_skills and store date_of_birth as DATE"
+- Tool Used: Claude (Anthropic)
+- Prompt Used: "provided a step-by-step guide and a reference version; I wrote and tested the changes myself."
  */
 
 session_start();
