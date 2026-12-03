@@ -1,7 +1,9 @@
 <?php
 // logout.php - Ends the staff session (Part 2)
 // Author: Vu Duc Thai An
-// GenAI: assisted by Claude (Anthropic), reviewed and tested by me. Prompt: "Create a simple logout.php"
+// GenAI: Claude (Anthropic) was used to draft the steps to do for logout.php.
+// I reviewed, checked the code and added comments for clear explanation and understanding on what each line do.
+// Prompt: "Steps to do for logout.php"
 
 // open the current session to end it
 session_start();          

@@ -1,10 +1,11 @@
 <?php
 // login.php - Staff login for manage.php (Part 2)
 // Author: Vu Duc Thai An
-// GenAI: assisted by Claude (Anthropic), reviewed and tested by me. Prompt: "
-// help me build login.php with a POST form, a prepared statement to check the username, 
-// use password_verify() to check password, sessions, and locking the account after
-// 3 wrong attempts", plus explain each code part in details"
+// GenAI: Claude (Anthropic) provided the skeleton structure of the code,
+// I read, made changes and fixed where errors are found and to make codes more organized and understandable.
+// Prompt: "Guide me through the basic steps of drafting login php page."
+// Claude was also used to draft the steps of implementing the lockout feature after 3 failed attempts.
+// Prompt: "Draft the code structure of the lockout feature."
 
 session_start();
 
