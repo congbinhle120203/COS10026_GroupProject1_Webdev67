@@ -2,7 +2,7 @@
 /*
   footer.inc - shared footer (Jira, GitHub link, staff login)
   Author: Le Cong Binh (106419738)
-  GenAI: assisted by Claude (Anthropic), reviewed and tested by me. Prompt: "Shared footer"
+  GenAI: Claude (Anthropic) wrote guide comments and reviewed my code; I wrote the code and fixed the issues found. Prompt: "Guide me through a shared footer include, then review my code"
 */
 ?>
   <!-- Footer: Jira board, GitHub repository and contact email -->

@@ -2,7 +2,7 @@
 /*
   nav.inc - shared header and main menu
   Author: Le Cong Binh (106419738)
-  GenAI: assisted by Claude (Anthropic), reviewed and tested by me. Prompt: "Navigation from an array"
+  GenAI: Claude (Anthropic) wrote guide comments and reviewed my code; I wrote the code and fixed the issues found. Prompt: "Guide me through a menu built from an array, then review my code"
 */
 
 // menu: file => link text

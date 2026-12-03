@@ -19,7 +19,7 @@
 -- that would remove other members' tables or add test rows.
 -- Before submitting, the team leader exports the whole database once.
 --
--- GenAI: assisted by Claude (Anthropic), reviewed and tested by me. Prompt: "Home page and jobs tables"
+-- GenAI: Claude (Anthropic) wrote guide comments and reviewed my SQL; I wrote the tables and data. Prompt: "Guide me through the home page and jobs tables, then review my SQL"
 -- ==========================================================================
 
 

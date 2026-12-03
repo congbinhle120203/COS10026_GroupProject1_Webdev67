@@ -3,7 +3,7 @@
   search.php - Job search results (search bars on the home and jobs pages)
   Author: Le Cong Binh (106419738)
   Each word must match the job or one of its responsibilities/requirements.
-  GenAI: assisted by Claude (Anthropic), reviewed and tested by me. Prompt: "Job search page"
+  GenAI: Claude (Anthropic) wrote guide comments and reviewed my code; I wrote the code and fixed the issues found. Prompt: "Guide me through a multi-word job search with a prepared statement, then review my code"
 */
 
 $page_title       = "Search roles";
