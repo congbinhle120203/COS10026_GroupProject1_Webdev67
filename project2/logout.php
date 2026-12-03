@@ -1,7 +1,7 @@
 <?php
 // logout.php - Ends the staff session (Part 2)
 // Author: Vu Duc Thai An
-// GenAI: Claude (Anthropic) was used to draft the steps to do for logout.php. 
+// GenAI: Claude (Anthropic) was used to draft the steps to do for logout.php.
 // I reviewed, checked the code and added comments for clear explanation and understanding on what each line do.
 // Prompt: "Steps to do for logout.php"
 

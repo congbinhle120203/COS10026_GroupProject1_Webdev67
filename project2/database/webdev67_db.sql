@@ -238,12 +238,11 @@ VALUES ('admin', '$2y$12$/D1lmq06FS9VWsaysgN53.VLQVUEoKagnvl2vmZvIrQT6.tmalki.')
 --   members  -    one row per person (name, student id, role, short name)
 --   quotes   -    one row per quote (a member can have more than one)
 --   member_tasks - one row per task, so nothing is stored as "a|b|c" lists
--- The structure was normalised by hand by me, Claude (Anthropic) was used to made changes to the SQL code
--- to match the new normalised tables structure. I also commented on some bits of the code where I dont understand so that
+-- The structure was normalised by hand by me, Claude (Anthropic) was used to make changes to the SQL code
+-- to match the new normalised tables structure. I also commented on some bits of the code where I don't understand so that
 -- the code is clear and understandable.
 -- GenAI: assisted by Claude (Anthropic), reviewed and tested by me.
 -- Prompt: "Normalise the about table to match the normalised table. members, quotes and member_tasks."
-
 
 -- Drop Children first, parent last.
 -- FOREIGN KEY is a pointer, MySQL won't drop the parent while children still point at it.
