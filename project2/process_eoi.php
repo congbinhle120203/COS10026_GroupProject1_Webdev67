@@ -12,6 +12,7 @@
   GenAI Usage Disclosure:
   - Tool Used: Gemini
   - Prompt Used: "Prepared statement INSERT into the eoi table, duplicate email and job_ref check, and sticky form session handling in process_eoi.php."
+  - Tool Used: Claude (Anthropic), for the required-skill check and the eoi_skills / DATE change. Prompt: "Move skills into eoi_skills and store date_of_birth as DATE"
 */
 session_start();
 // i. Block direct access if not POST or required field is missing
@@ -54,10 +55,14 @@ if (isset($_POST['skills']) && is_array($_POST['skills'])) {
         $skills_list[] = clean_input($s);
     }
 }
-$skills = implode(", ", $skills_list);
 
 // iii. Check every Part 1 rule on the server
 $errors = [];
+
+// at least one skill must be ticked
+if (empty($skills_list)) {
+    $errors[] = "Please select at least one skill.";
+}
 
 $job_ref_valid_format = true;
 if (!preg_match("/^[A-Za-z0-9]{5}$/", $job_ref)) {
@@ -149,7 +154,7 @@ if (!$conn) {
             job_ref VARCHAR(5) NOT NULL,
             first_name VARCHAR(20) NOT NULL,
             last_name VARCHAR(20) NOT NULL,
-            date_of_birth VARCHAR(10) NOT NULL,
+            date_of_birth DATE NOT NULL,
             gender VARCHAR(10) NOT NULL,
             street_address VARCHAR(40) NOT NULL,
             suburb_town VARCHAR(40) NOT NULL,
@@ -157,11 +162,16 @@ if (!$conn) {
             postcode VARCHAR(4) NOT NULL,
             email VARCHAR(100) NOT NULL,
             phone VARCHAR(12) NOT NULL,
-            skills VARCHAR(255),
             other_skills TEXT,
             status ENUM('New','Current','Final') DEFAULT 'New'
-        )";
+        ) ENGINE=InnoDB";
         mysqli_query($conn, $create_sql);
+        mysqli_query($conn, "CREATE TABLE IF NOT EXISTS eoi_skills (
+            EOInumber INT NOT NULL,
+            skill VARCHAR(20) NOT NULL,
+            PRIMARY KEY (EOInumber, skill),
+            FOREIGN KEY (EOInumber) REFERENCES eoi(EOInumber) ON DELETE CASCADE
+        ) ENGINE=InnoDB");
 
     // Enhancement: block duplicate applications (same email + same job)
         $stmt_dup = mysqli_prepare($conn, "SELECT EOInumber FROM eoi WHERE email = ? AND job_ref = ?");
@@ -178,11 +188,20 @@ if (!$conn) {
 
     // v. INSERT with prepared statement only if no errors (including duplicate check)
     if (empty($errors)) {
-        $stmt = mysqli_prepare($conn, "INSERT INTO eoi (job_ref, first_name, last_name, date_of_birth, gender, street_address, suburb_town, state, postcode, email, phone, skills, other_skills) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+        // dd/mm/yyyy from the form -> yyyy-mm-dd for the DATE column
+        $dob_sql = DateTime::createFromFormat('d/m/Y', $date_of_birth)->format('Y-m-d');
+        $stmt = mysqli_prepare($conn, "INSERT INTO eoi (job_ref, first_name, last_name, date_of_birth, gender, street_address, suburb_town, state, postcode, email, phone, other_skills) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
         if ($stmt) {
-            mysqli_stmt_bind_param($stmt, "sssssssssssss", $job_ref, $first_name, $last_name, $date_of_birth, $gender, $street_address, $suburb_town, $state, $postcode, $email, $phone, $skills, $other_skills);
+            mysqli_stmt_bind_param($stmt, "ssssssssssss", $job_ref, $first_name, $last_name, $dob_sql, $gender, $street_address, $suburb_town, $state, $postcode, $email, $phone, $other_skills);
             if (mysqli_stmt_execute($stmt)) {
                 $eoi_number = mysqli_insert_id($conn);
+                // one row per skill in eoi_skills
+                $stmt_skill = mysqli_prepare($conn, "INSERT INTO eoi_skills (EOInumber, skill) VALUES (?, ?)");
+                foreach ($skills_list as $skill) {
+                    mysqli_stmt_bind_param($stmt_skill, "is", $eoi_number, $skill);
+                    mysqli_stmt_execute($stmt_skill);
+                }
+                mysqli_stmt_close($stmt_skill);
             } else {
                 $errors[] = "Failed to save your application. Please try again.";
             }
