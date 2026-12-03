@@ -15,11 +15,9 @@
 //   - The company, figures and info on this page are fictional except for the team members.
 //   - Group photo: photo of the team members and our teacher taken by a classmate.
 //   - GenAI: assisted by Claude (Anthropic), reviewed and tested by me.
-//     Claude was use provided the draft structure of about.php that use shared include files,
-//     and to provide instructions on converting the member's contribution section to read from MySQL database.
-//     Prompt 1: "Draft structure of about.php from about.html"
-//     Prompt 2: "Instructions on how to make the contribution section read from MySQL database."
-//     prompt 3: "Check and further explain in detail the code for members' contribution that reads from MySQL."
+//     Prompt 1: "Convert my about.html to PHP and load the member contributions from MySQL"
+//     Prompt 2: "Normalise the about table into members, quotes and member_tasks,
+//     and update about.php with a JOIN"
 
 
 $page_title       = "About";
