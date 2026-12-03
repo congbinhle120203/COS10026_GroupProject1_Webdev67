@@ -3,7 +3,7 @@
   index.php - Home page (Part 2)
   Author: Le Cong Binh (106419738)
   Stats, facilities, featured roles and FAQs come from MySQL. Company and figures are fictional.
-  GenAI: assisted by Claude (Anthropic), reviewed and tested by me. Prompt: "Home page from MySQL"
+  GenAI: Claude (Anthropic) wrote guide comments and reviewed my code; I wrote the code and fixed the issues found. Prompt: "Guide me through loading the home page sections from MySQL, then review my code"
 */
 
 // Page settings for header.inc
