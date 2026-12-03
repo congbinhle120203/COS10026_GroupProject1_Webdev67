@@ -1,17 +1,11 @@
 <?php
 /*
-  nav.inc - shared site header: logo, company name and main navigation
-  COS10026 Applied Web Project Part 2 - Group Webdev67 (G03)
+  nav.inc - shared header and main menu
   Author: Le Cong Binh (106419738)
-
-  The menu is built from one array, so adding a page means adding one line.
-  The link of the page being viewed gets aria-current="page", which the CSS
-  highlights and screen readers announce as "current page".
-
-  GenAI: assisted by Claude (Anthropic), reviewed and tested by me. Prompt: "Navigation from an array"
+  GenAI: Claude (Anthropic) wrote guide comments and reviewed my code; I wrote the code and fixed the issues found. Prompt: "Guide me through a menu built from an array, then review my code"
 */
 
-// file name => link text
+// menu: file => link text
 $nav_items = [
     "index.php" => "Home",
     "jobs.php"  => "Jobs",
@@ -19,14 +13,14 @@ $nav_items = [
     "about.php" => "About",
 ];
 
-// basename() keeps only the file name, e.g. "/project2/index.php" -> "index.php"
+// current page gets aria-current="page"
 $current_page = basename($_SERVER["SCRIPT_NAME"]);
 ?>
   <!-- Header and navigation bar -->
   <header class="site-header">
     <div class="container header-inner">
 
-      <!-- Logo and company name; the name is real text, so the logo needs no alt text -->
+      <!-- Logo and company name -->
       <a class="brand" href="index.php">
         <img src="images/logo.svg" width="44" height="44" alt="">
         <span>Solstice Community Energy</span>

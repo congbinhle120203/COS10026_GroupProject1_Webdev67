@@ -1,24 +1,9 @@
 <?php
 /*
-  search.php - job search results for the search bar on the home page
-  COS10026 Applied Web Project Part 2 - Group Webdev67, industry G03
+  search.php - Job search results (search bars on the home and jobs pages)
   Author: Le Cong Binh (106419738)
-
-  HOW IT WORKS
-  1. The form sends the term with GET, e.g. search.php?q=developer&sort=title
-     (GET because a search only reads data and the result can be bookmarked).
-  2. The term is checked on the server: trimmed, slashes removed, length and
-     allowed characters checked. Nothing is checked in the browser.
-  3. Each word must appear somewhere in the job: its reference, title,
-     location, summary, overview, or one of its responsibilities or
-     requirements (Huy's job_responsibilities and job_requirements tables).
-     "melbourne developer" needs both words.
-  4. The query is a PREPARED STATEMENT: the SQL and the user's words are sent
-     to MySQL separately, so the words can never change the SQL (no SQL injection).
-  5. Every value is escaped with e() when it is printed (no HTML injection).
-  The jobs page search bar can send its form here too (action="search.php").
-
-  GenAI: assisted by Claude (Anthropic), reviewed and tested by me. Prompt: "Job search page"
+  Each word must match the job or one of its responsibilities/requirements.
+  GenAI: Claude (Anthropic) wrote guide comments and reviewed my code; I wrote the code and fixed the issues found. Prompt: "Guide me through a multi-word job search with a prepared statement, then review my code"
 */
 
 $page_title       = "Search roles";
@@ -29,16 +14,12 @@ $body_class       = "page-search";
 require_once "settings.php";
 require_once "functions.inc";
 
-// ---------------------------------------------------------------------------
-// 1. READ AND CHECK THE INPUT
-// ---------------------------------------------------------------------------
+// 1. Read and check the input
 const MIN_LENGTH = 2;
 const MAX_LENGTH = 50;
 const MAX_WORDS  = 5;
 
-// Sort options: the key comes from the URL, the value is the SQL we trust.
-// The user can only choose one of these keys, so ORDER BY is never built
-// from their text (ORDER BY cannot use a ? placeholder).
+// Allow-list for sorting (ORDER BY can't use a ? placeholder)
 $sort_options = [
     "ref"    => ["label" => "Reference",          "sql" => "job_ref ASC"],
     "title"  => ["label" => "Job title (A to Z)", "sql" => "title ASC"],
@@ -58,8 +39,7 @@ if (isset($_GET["sort"]) && array_key_exists($_GET["sort"], $sort_options)) {
 $searched = isset($_GET["q"]);   // false when someone opens search.php directly
 
 if ($searched) {
-    // trim() and stripslashes() now; escaping for HTML happens when printing,
-    // so "Solar & Battery" is searched as typed, not as "Solar &amp; Battery".
+    // escape later when printing, not here
     $term = stripslashes(trim($_GET["q"]));
     $term = preg_replace('/\s+/', " ", $term);     // many spaces -> one space
 
@@ -71,10 +51,10 @@ if ($searched) {
     } elseif ($length > MAX_LENGTH) {
         $errors[] = "Your search must be " . MAX_LENGTH . " characters or fewer.";
     } elseif (!preg_match("/^[\p{L}\p{N} &.,'\-]+$/u", $term)) {
-        // \p{L} = any letter (also Vietnamese letters), \p{N} = any digit
+        // letters (incl. Vietnamese), digits, space and & . , ' -
         $errors[] = "Please use only letters, numbers, spaces and these symbols: & . , ' -";
     } else {
-        // Keep words of 2+ characters (a lone "&" or "-" would match too much)
+        // ignore 1-character words
         $words = array_filter(explode(" ", $term), fn($w) => mb_strlen($w) >= MIN_LENGTH);
         $words = array_slice(array_values($words), 0, MAX_WORDS);
         if (empty($words)) {
@@ -83,9 +63,7 @@ if ($searched) {
     }
 }
 
-// ---------------------------------------------------------------------------
-// 2. SEARCH THE JOBS TABLE WITH A PREPARED STATEMENT
-// ---------------------------------------------------------------------------
+// 2. Search with a prepared statement
 $results  = [];
 $db_error = false;
 
@@ -95,10 +73,7 @@ if ($searched && empty($errors)) {
     if (!$conn) {
         $db_error = true;
     } else {
-        // One group of "?" per word. A word matches a job when it is in one of
-        // the job's own columns, or in one of its responsibilities or
-        // requirements: "job_ref IN (SELECT ...)" is a subquery that returns
-        // the references of jobs with a matching list item.
+        // per word: a job column, or a responsibility/requirement (subquery)
         $columns   = ["job_ref", "title", "location", "summary", "overview"];
         $one_group = "(" . implode(" LIKE ? OR ", $columns) . " LIKE ?"
                    . " OR job_ref IN (SELECT job_ref FROM job_responsibilities WHERE item_text LIKE ?)"
@@ -111,10 +86,9 @@ if ($searched && empty($errors)) {
                 WHERE $where
                 ORDER BY " . $sort_options[$sort]["sql"];
 
-        // The values for the "?" marks, in the same order
         $params = [];
         foreach ($words as $word) {
-            // % and _ are wildcards in LIKE; a backslash makes them literal
+            // escape % and _ (LIKE wildcards)
             $like = "%" . addcslashes($word, "%_\\") . "%";
             for ($i = 0; $i < $marks_per_word; $i++) {
                 $params[] = $like;
@@ -125,8 +99,6 @@ if ($searched && empty($errors)) {
         if (!$stmt) {
             $db_error = true;
         } else {
-            // "s" = string; one "s" for each value. ...$params passes the
-            // array items as separate arguments.
             mysqli_stmt_bind_param($stmt, str_repeat("s", count($params)), ...$params);
 
             if (mysqli_stmt_execute($stmt)) {
@@ -144,9 +116,7 @@ if ($searched && empty($errors)) {
     }
 }
 
-// Wrap each search word found in $text with <mark>, escaping everything else.
-// preg_split with PREG_SPLIT_DELIM_CAPTURE returns: text, match, text, match...
-// so the odd positions (1, 3, 5...) are the matches.
+// Highlight the search words with <mark>
 function highlight($text, $words)
 {
     if (empty($words)) {
@@ -163,9 +133,7 @@ function highlight($text, $words)
     return $html;
 }
 
-// True when every search word is visible on the result card (reference,
-// title, summary or location). Otherwise the match came from the overview or
-// the job's lists, and the card says so.
+// True if all words show on the result card
 function shows_all_words($job, $words)
 {
     $card_text = $job["job_ref"] . " " . $job["title"] . " " . $job["summary"] . " " . $job["location"];
@@ -183,7 +151,7 @@ include "nav.inc";
 
   <main id="main">
 
-    <!-- Search form, filled in with the last search so it is easy to change -->
+    <!-- Search form (keeps the last search) -->
     <section class="home-search" aria-label="Search">
       <div class="container">
         <form class="search-form" action="search.php" method="get" role="search">

@@ -1,39 +1,19 @@
 <?php
 /*
-  index.php - Home page, Solstice Community Energy Careers (fictional company)
-  COS10026 Applied Web Project Part 2 - Group Webdev67, industry G03
+  index.php - Home page (Part 2)
   Author: Le Cong Binh (106419738)
-
-  WHAT CHANGED FROM PART 1 (index.html)
-  - Shared head, header/nav and footer come from header.inc, nav.inc, footer.inc.
-  - These parts are now loaded from MySQL (database webdev67_db):
-      statistics      -> company_stats table (+ total capacity worked out by SQL)
-      facilities      -> facilities table (rowspan and total built from the data)
-      featured roles  -> jobs table (only rows where is_featured is TRUE)
-      FAQ             -> faqs table
-  - The search box now sends the search term to search.php.
-  - If MySQL is not running, the page still loads and shows a short notice
-    where the live data would be.
-
-  ACKNOWLEDGEMENTS
-  - The company, people, quotes and figures on this page are fictional.
-  - GenAI: assisted by Claude (Anthropic), reviewed and tested by me. Prompt: "Home page from MySQL"
+  Stats, facilities, featured roles and FAQs come from MySQL. Company and figures are fictional.
+  GenAI: Claude (Anthropic) wrote guide comments and reviewed my code; I wrote the code and fixed the issues found. Prompt: "Guide me through loading the home page sections from MySQL, then review my code"
 */
 
-// ---------------------------------------------------------------------------
-// 1. PAGE SETTINGS used by header.inc
-// ---------------------------------------------------------------------------
+// Page settings for header.inc
 $page_title       = "Home";
 $page_description = "Careers at Solstice Community Energy, a fictional renewable energy company.";
 $page_author      = "Le Cong Binh";
 $body_class       = "page-home";
 $page_css         = "    .page-home .hero .lead {\n      max-width: 38em;\n    }";
 
-// ---------------------------------------------------------------------------
-// 2. READ EVERYTHING THE PAGE NEEDS FROM THE DATABASE
-//    We read all data first and close the connection, then print the HTML.
-//    None of these queries contain user input, so plain queries are safe.
-// ---------------------------------------------------------------------------
+// Read the data first, then print the page (no user input in these queries)
 require_once "settings.php";     // $host, $user, $pwd, $sql_db
 require_once "functions.inc";    // db_connect(), db_fetch_rows(), e(), format_number()
 
@@ -46,7 +26,7 @@ $facilities = db_fetch_rows($conn,
     "SELECT state, facility_name, technology, capacity_mw, storage_mwh
      FROM facilities ORDER BY facility_id");
 
-// SUM() adds up the column inside MySQL; AS gives the result a name
+// total capacity is calculated, not stored
 $total_rows = db_fetch_rows($conn,
     "SELECT SUM(capacity_mw) AS total_mw FROM facilities");
 
@@ -63,7 +43,6 @@ if ($conn) {
     mysqli_close($conn);
 }
 
-// Values worked out from the query results
 $total_mw   = ($total_rows !== null && $total_rows[0]["total_mw"] !== null)
               ? format_number($total_rows[0]["total_mw"]) : null;
 $open_roles = ($count_rows !== null) ? (int) $count_rows[0]["open_roles"] : null;
@@ -73,8 +52,7 @@ if ($stats !== null && $total_mw !== null) {
     array_splice($stats, 1, 0, [["stat_value" => "$total_mw MW", "stat_label" => "Installed Capacity"]]);
 }
 
-// Group facilities by state: ["Victoria" => [row, row], "New South Wales" => [...]]
-// The number of rows in each group becomes the rowspan of the State cell.
+// Group facilities by state for the rowspan
 $facilities_by_state = [];
 if ($facilities !== null) {
     foreach ($facilities as $facility) {
@@ -85,9 +63,6 @@ if ($facilities !== null) {
 // Message shown wherever live data could not be loaded
 $db_notice = '<p class="db-notice" role="status">This information is not available right now. Please try again later.</p>';
 
-// ---------------------------------------------------------------------------
-// 3. OUTPUT THE PAGE
-// ---------------------------------------------------------------------------
 include "header.inc";
 include "nav.inc";
 ?>
@@ -95,7 +70,7 @@ include "nav.inc";
   <!-- Main content -->
   <main id="main">
 
-    <!-- Search box: sends the term to search.php with GET so results can be bookmarked -->
+    <!-- Search box -> search.php -->
     <section class="home-search" aria-label="Search">
       <div class="container">
         <form class="search-form" action="search.php" method="get" role="search">
@@ -159,7 +134,7 @@ include "nav.inc";
         <p class="stats-note">Company, figures and facilities on this page are fictional and were created for a university project.</p>
       </section>
 
-      <!-- 3. Facilities table (facilities table). rowspan and the total come from the data. -->
+      <!-- 3. Facilities table -->
       <section class="section" aria-labelledby="facilities-title">
         <h2 id="facilities-title">Active Community Facilities</h2>
         <p>The table below summarises our active sites in Victoria and New South Wales.</p>
@@ -275,7 +250,7 @@ include "nav.inc";
         </figure>
       </section>
 
-      <!-- 7. FAQ (faqs table): native details and summary elements, no JavaScript needed -->
+      <!-- 7. FAQ -->
       <section class="section" aria-labelledby="faq-title">
         <h2 id="faq-title">Frequently Asked Questions</h2>
 
