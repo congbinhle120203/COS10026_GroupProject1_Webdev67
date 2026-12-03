@@ -94,7 +94,7 @@ INSERT INTO faqs (question, answer, sort_order) VALUES
 -- 3. JOBS TABLE (core fields) -----------------------------------------------
 -- Used by index.php (featured roles) and search.php. Owner of jobs.php (Huy)
 -- can add columns and the responsibilities / requirements tables.
--- GenAI: assisted by Gemini, reviewed and tested by me. Prompt: "Create and populate relational job_responsibilities and job_requirements tables linked to the jobs table via job_ref in webdev67_db.sql"
+-- GenAI: assisted by Gemini, reviewed and tested by me. Prompt: "Draft foreign-key SQL schemas for job_responsibilities and job_requirements referencing jobs(job_ref)."
 DROP TABLE IF EXISTS job_responsibilities;
 DROP TABLE IF EXISTS job_requirements;
 DROP TABLE IF EXISTS jobs;

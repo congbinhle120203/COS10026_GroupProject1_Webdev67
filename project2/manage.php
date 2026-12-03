@@ -7,7 +7,7 @@
  *
 - GenAI Usage Disclosure:
 - Tool Used: Gemini
-- Prompt Used: "Add case-insensitive job_ref filtering, status filter, ASC/DESC allow-list sorting, status KPI summary bar, and <details> applicant drawer to manage.php."
+- Prompt Used: "Review secure allow-list sorting, SQL status aggregation, and zero-JS <details> row expansion patterns in PHP."
  */
 
 session_start();
