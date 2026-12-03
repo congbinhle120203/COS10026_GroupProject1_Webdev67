@@ -180,13 +180,18 @@ INSERT INTO job_requirements (job_ref, req_type, item_text) VALUES
 -- Applications sent from apply.php. process_eoi.php creates the same table
 -- in code, so keep both definitions identical if you change a column.
 -- status is changed by HR in manage.php (New -> Current -> Final).
+-- Skills are stored in eoi_skills, one row per skill (1NF); date_of_birth is a DATE.
+-- GenAI: Claude (Anthropic) wrote the eoi_skills / DATE change. Prompt: "Move skills into eoi_skills and store date_of_birth as DATE"
 
-CREATE TABLE IF NOT EXISTS eoi (
+DROP TABLE IF EXISTS eoi_skills;
+DROP TABLE IF EXISTS eoi;
+
+CREATE TABLE eoi (
   EOInumber      INT AUTO_INCREMENT PRIMARY KEY,
   job_ref        VARCHAR(5)   NOT NULL,
   first_name     VARCHAR(20)  NOT NULL,
   last_name      VARCHAR(20)  NOT NULL,
-  date_of_birth  VARCHAR(10)  NOT NULL,
+  date_of_birth  DATE         NOT NULL,
   gender         VARCHAR(10)  NOT NULL,
   street_address VARCHAR(40)  NOT NULL,
   suburb_town    VARCHAR(40)  NOT NULL,
@@ -194,10 +199,16 @@ CREATE TABLE IF NOT EXISTS eoi (
   postcode       VARCHAR(4)   NOT NULL,
   email          VARCHAR(100) NOT NULL,
   phone          VARCHAR(12)  NOT NULL,
-  skills         VARCHAR(255),
   other_skills   TEXT,
   status         ENUM('New','Current','Final') DEFAULT 'New'
-);
+) ENGINE=InnoDB;
+
+CREATE TABLE eoi_skills (
+  EOInumber INT         NOT NULL,
+  skill     VARCHAR(20) NOT NULL,
+  PRIMARY KEY (EOInumber, skill),
+  FOREIGN KEY (EOInumber) REFERENCES eoi(EOInumber) ON DELETE CASCADE
+) ENGINE=InnoDB;
 
 -- 5. USERS TABLE    -> manage.php and login owner (store password_hash() values, never plain text)
 
