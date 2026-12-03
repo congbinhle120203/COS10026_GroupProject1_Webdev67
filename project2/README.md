@@ -29,7 +29,7 @@ project2/
 ├── jobs.php         Job descriptions from the jobs tables                             (Huy)
 ├── apply.php        Application form, posts to process_eoi.php                       (Duy)
 ├── process_eoi.php  Server-side validation, saves an EOI, shows the EOI number       (Duy)
-├── manage.php       Search, sort, update, and delete job applications.               (Duy)
+├── manage.php       Manager page: list, filter and sort EOIs (Huy); delete and status (Duy)
 ├── about.php        Team members and contributions from the about table              (An)
 ├── login.php        Staff login page to the manage page                              (An)
 ├── logout.php       Log out for the manage page that returns to the log in page      (An)
@@ -39,7 +39,7 @@ project2/
 ├── functions.inc    Shared helpers: db_connect, db_fetch_rows, clean_input, e
 ├── settings.php     Database connection settings
 ├── .htaccess        Blocks direct access to .inc, .sql and .md files; no folder listing
-├── TODO.md          Remaining Part 2 tasks
+├── TODO.md          Task list used during Part 2
 ├── database/
 │   └── webdev67_db.sql   Creates the database, tables and starting data
 ├── images/          Images used in page content
@@ -107,20 +107,49 @@ To add or change a table, edit `database/webdev67_db.sql` by hand in your own se
 
 ---
 
-## 6. Team
+## 6. Enhancements (beyond the brief)
+
+| Enhancement | Where | Owner |
+|---|---|---|
+| Multi-word job search that also searches responsibilities and requirements (subqueries), with sorting and highlighted matches | `search.php` | Binh |
+| Home page values calculated in SQL (`SUM`, `COUNT`); page still loads with a notice if MySQL is down | `index.php`, `functions.inc` | Binh |
+| `.htaccess` blocks direct access to `.inc`, `.sql` and `.md` files | `.htaccess` | Binh |
+| Number of applications shown on each job | `jobs.php` | Huy |
+| Status filter, sort direction, results summary by status, details view for each EOI | `manage.php` | Huy |
+| Sticky form after an error, duplicate application check, postcode must match the state | `apply.php`, `process_eoi.php` | Duy |
+| Account locks for 2 minutes after 3 wrong passwords; session ID regenerated after login | `login.php` | An |
+| About table normalised into `members`, `quotes` and `member_tasks` (1NF) | `about.php`, SQL | An |
+
+---
+
+## 7. Feedback addressed
+
+Feedback from our tutor at the Week 11 interview, and what we changed:
+
+| Feedback | What we did |
+|---|---|
+| Jira looked like it was filled in after the work | Held a kickoff meeting on 26/11 and planned the remaining Part 2 tasks before starting (RWP-159 to RWP-164), each with an owner and a due date |
+| Pull requests were merged by their own author | Review pairs (Binh with Huy, Duy with An); most pull requests after 26/11 were reviewed and merged by the partner |
+| `manage.php` was missing | Built by Huy (listing, filters, sorting) and Duy (delete, status), behind An's login |
+| Too much of the work was done by one person | Each member owns pages and at least one enhancement (section 6) |
+| The about table could be normalised | An split it into three tables so every cell holds one value |
+
+---
+
+## 8. Team
 
 | Member | Student ID | Part 2 work |
 |---|---|---|
 | **Le Cong Binh** (Team Leader) | 106419738 | Folder structure, shared includes, `settings.php`, `functions.inc`, database script, `index.php`, `search.php` |
-| **Bach Gia Huy** | 106395993 | `jobs.php`, `job_responsibilities`, `job_requirements` tables and `manage.php: list EOIs` |
-| **Pham Duc Duy** | 106684662 | `apply.php`, `process_eoi.php`, `eoi` table and `manage.php` |
-| **Vu Duc Thai An** | 106909446 | `about.php` and the tables for `about.php` |
+| **Bach Gia Huy** | 106395993 | `jobs.php` (with search bar), `job_responsibilities` and `job_requirements` tables, `manage.php` listing, filters and sorting |
+| **Pham Duc Duy** | 106684662 | `apply.php`, `process_eoi.php`, `eoi` table, `manage.php` delete and status change |
+| **Vu Duc Thai An** | 106909446 | `users` table, `login.php`, `logout.php`, `about.php` and its normalised tables |
 
 Project board (Jira, key `RWP`, label `part2`): https://defesttosiro.atlassian.net/jira/software/projects/RWP/boards/2/backlog
 
 ---
 
-## 7. Acknowledgements
+## 9. Acknowledgements
 
-- GenAI: some Part 2 code was assisted by Claude (Anthropic), then reviewed and tested by the team. Those files say so in their top comment.
+- GenAI: some Part 2 code was assisted by Claude (Anthropic) or Gemini (Google), then reviewed and tested by the team. Each of those files names the tool and the prompt in its top comment.
 - Company concept inspired by public solar and energy company websites. No text or images were copied.
