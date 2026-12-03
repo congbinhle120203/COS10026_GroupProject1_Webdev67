@@ -8,6 +8,7 @@
 - GenAI Usage Disclosure:
 - Tool Used: Gemini
 - Prompt Used: "Add case-insensitive job_ref filtering, status filter, ASC/DESC allow-list sorting, status KPI summary bar, and <details> applicant drawer to manage.php."
+- Tool Used: Claude (Anthropic), for reading skills from eoi_skills, showing the date as dd/mm/yyyy and keeping EOI numbers after a delete. Prompt: "Move skills into eoi_skills and store date_of_birth as DATE"
  */
 
 session_start();
@@ -83,12 +84,16 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $stmt = mysqli_prepare($conn, "DELETE FROM eoi WHERE job_ref = ?");
             if ($stmt) {
                 mysqli_stmt_bind_param($stmt, "s", $del_ref);
-                mysqli_stmt_execute($stmt);
-                $deleted = mysqli_stmt_affected_rows($stmt);
-                mysqli_stmt_close($stmt);
-                // NEW: next EOI number = highest remaining EOInumber + 1
-                mysqli_query($conn, "ALTER TABLE eoi AUTO_INCREMENT = 1");
-                $msg = "Deleted $deleted EOI(s) for job $del_ref.";
+                if (mysqli_stmt_execute($stmt)) {
+                    $deleted = mysqli_stmt_affected_rows($stmt);
+                    mysqli_stmt_close($stmt);
+                    // next EOI number = highest remaining EOInumber + 1
+                    mysqli_query($conn, "ALTER TABLE eoi AUTO_INCREMENT = 1");
+                    $msg = "Deleted $deleted EOI(s) for job $del_ref.";
+                } else {
+                    mysqli_stmt_close($stmt);
+                    $error = "Could not delete EOIs.";
+                }
             } else {
                 $error = "Could not delete EOIs.";
             }
@@ -221,7 +226,7 @@ $order_dir = ($user_dir === "DESC") ? "DESC" : "ASC";
             echo "<p class='db-notice'>Database connection failed.</p>";
         } else {
             // Dynamic SQL Query using Prepared Statements (RWP-163)
-            $sql = "SELECT * FROM eoi WHERE 1=1";
+            $sql = "SELECT eoi.*, (SELECT GROUP_CONCAT(skill ORDER BY skill SEPARATOR ', ') FROM eoi_skills s WHERE s.EOInumber = eoi.EOInumber) AS skills FROM eoi WHERE 1=1";
             $params = [];
             $types = "";
 
@@ -308,6 +313,9 @@ $order_dir = ($user_dir === "DESC") ? "DESC" : "ASC";
                             if (!in_array($col_name, $summary_columns, true) && $col_val !== null && trim((string)$col_val) !== '') {
                                 $has_extra = true;
                                 $label = ucwords(str_replace('_', ' ', $col_name));
+                                if ($col_name === 'date_of_birth') {
+                                    $col_val = date('d/m/Y', strtotime($col_val));   // show as dd/mm/yyyy
+                                }
                                 echo "<li><strong>" . e($label) . ":</strong> " . e((string)$col_val) . "</li>";
                             }
                         }

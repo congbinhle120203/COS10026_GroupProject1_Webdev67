@@ -12,6 +12,7 @@
   GenAI Usage Disclosure:
   - Tool Used: Gemini
   - Prompt Used: "Prepared statement INSERT into the eoi table, duplicate email and job_ref check, and sticky form session handling in process_eoi.php."
+  - Tool Used: Claude (Anthropic), for the required-skill check and the eoi_skills / DATE change. Prompt: "Move skills into eoi_skills and store date_of_birth as DATE"
 */
 session_start();
 // i. Block direct access if not POST or required field is missing
@@ -25,7 +26,14 @@ $required_fields = [
     'street_address', 'suburb_town', 'postcode', 'email', 'phone_numbers'
 ];
 foreach ($required_fields as $field) {
-    if (!isset($_POST[$field])) {
+    if (!isset($_POST[$field]) || !is_string($_POST[$field])) {
+        header("Location: apply.php");
+        exit();
+    }
+}
+// optional fields must also be plain text (an array would cause a fatal error)
+foreach (['gender', 'state', 'other_skills'] as $field) {
+    if (isset($_POST[$field]) && !is_string($_POST[$field])) {
         header("Location: apply.php");
         exit();
     }
@@ -35,7 +43,7 @@ foreach ($required_fields as $field) {
 require_once "settings.php";
 require_once "functions.inc";
 
-$job_ref        = clean_input($_POST['job_reference']);
+$job_ref        = strtoupper(clean_input($_POST['job_reference']));
 $first_name     = clean_input($_POST['first_name']);
 $last_name      = clean_input($_POST['last_name']);
 $date_of_birth  = clean_input($_POST['date_of_birth']);
@@ -44,20 +52,28 @@ $street_address = clean_input($_POST['street_address']);
 $suburb_town    = clean_input($_POST['suburb_town']);
 $state          = isset($_POST['state']) ? clean_input($_POST['state']) : "";
 $postcode       = clean_input($_POST['postcode']);
-$email          = clean_input($_POST['email']);
+$email          = trim(stripslashes($_POST['email']));   // raw value: escaped only when printed
 $phone          = clean_input($_POST['phone_numbers']);
-$other_skills   = isset($_POST['other_skills']) ? clean_input($_POST['other_skills']) : "";
+$other_skills   = isset($_POST['other_skills']) ? trim(stripslashes($_POST['other_skills'])) : "";   // raw value: escaped only when printed
 
 $skills_list = [];
 if (isset($_POST['skills']) && is_array($_POST['skills'])) {
     foreach ($_POST['skills'] as $s) {
-        $skills_list[] = clean_input($s);
+        if (is_string($s)) {
+            $skills_list[] = clean_input($s);
+        }
     }
 }
-$skills = implode(", ", $skills_list);
+// keep only the skills offered on the form, once each
+$skills_list = array_values(array_unique(array_intersect($skills_list, ['html', 'css', 'js'])));
 
 // iii. Check every Part 1 rule on the server
 $errors = [];
+
+// at least one skill must be ticked
+if (empty($skills_list)) {
+    $errors[] = "Please select at least one skill.";
+}
 
 $job_ref_valid_format = true;
 if (!preg_match("/^[A-Za-z0-9]{5}$/", $job_ref)) {
@@ -81,7 +97,9 @@ if (!preg_match("/^(\d{2})\/(\d{2})\/(\d{4})$/", $date_of_birth, $m) || !checkda
         $errors[] = "Date of Birth cannot be in the future.";
     } else {
         $age = $dob->diff(new DateTime())->y;
-        if ($age < 15 || $age > 80) { $errors[] = "Age must be between 15 and 80."; }
+        if ($age < 15 || $age > 80) {
+            $errors[] = "Age must be between 15 and 80.";
+        }
     }
 }
 
@@ -152,7 +170,7 @@ if (!$conn) {
             job_ref VARCHAR(5) NOT NULL,
             first_name VARCHAR(20) NOT NULL,
             last_name VARCHAR(20) NOT NULL,
-            date_of_birth VARCHAR(10) NOT NULL,
+            date_of_birth DATE NOT NULL,
             gender VARCHAR(10) NOT NULL,
             street_address VARCHAR(40) NOT NULL,
             suburb_town VARCHAR(40) NOT NULL,
@@ -160,11 +178,16 @@ if (!$conn) {
             postcode VARCHAR(4) NOT NULL,
             email VARCHAR(100) NOT NULL,
             phone VARCHAR(12) NOT NULL,
-            skills VARCHAR(255),
             other_skills TEXT,
             status ENUM('New','Current','Final') DEFAULT 'New'
-        )";
+        ) ENGINE=InnoDB";
         mysqli_query($conn, $create_sql);
+        mysqli_query($conn, "CREATE TABLE IF NOT EXISTS eoi_skills (
+            EOInumber INT NOT NULL,
+            skill VARCHAR(20) NOT NULL,
+            PRIMARY KEY (EOInumber, skill),
+            FOREIGN KEY (EOInumber) REFERENCES eoi(EOInumber) ON DELETE CASCADE
+        ) ENGINE=InnoDB");
 
     // Enhancement: block duplicate applications (same email + same job)
         $stmt_dup = mysqli_prepare($conn, "SELECT EOInumber FROM eoi WHERE email = ? AND job_ref = ?");
@@ -181,12 +204,38 @@ if (!$conn) {
 
     // v. INSERT with prepared statement only if no errors (including duplicate check)
     if (empty($errors)) {
-        $stmt = mysqli_prepare($conn, "INSERT INTO eoi (job_ref, first_name, last_name, date_of_birth, gender, street_address, suburb_town, state, postcode, email, phone, skills, other_skills) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+        // dd/mm/yyyy from the form -> yyyy-mm-dd for the DATE column
+        $dob_sql = DateTime::createFromFormat('d/m/Y', $date_of_birth)->format('Y-m-d');
+        $stmt = mysqli_prepare($conn, "INSERT INTO eoi (job_ref, first_name, last_name, date_of_birth, gender, street_address, suburb_town, state, postcode, email, phone, other_skills) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
         if ($stmt) {
-            mysqli_stmt_bind_param($stmt, "sssssssssssss", $job_ref, $first_name, $last_name, $date_of_birth, $gender, $street_address, $suburb_town, $state, $postcode, $email, $phone, $skills, $other_skills);
+            // one transaction: the EOI and its skills are saved together or not at all
+            mysqli_begin_transaction($conn);
+            mysqli_stmt_bind_param($stmt, "ssssssssssss", $job_ref, $first_name, $last_name, $dob_sql, $gender, $street_address, $suburb_town, $state, $postcode, $email, $phone, $other_skills);
             if (mysqli_stmt_execute($stmt)) {
-                $eoi_number = mysqli_insert_id($conn);
+                $new_id = mysqli_insert_id($conn);
+                // one row per skill in eoi_skills
+                $skills_ok = false;
+                $stmt_skill = mysqli_prepare($conn, "INSERT INTO eoi_skills (EOInumber, skill) VALUES (?, ?)");
+                if ($stmt_skill) {
+                    $skills_ok = true;
+                    foreach ($skills_list as $skill) {
+                        mysqli_stmt_bind_param($stmt_skill, "is", $new_id, $skill);
+                        if (!mysqli_stmt_execute($stmt_skill)) {
+                            $skills_ok = false;
+                            break;
+                        }
+                    }
+                    mysqli_stmt_close($stmt_skill);
+                }
+                if ($skills_ok) {
+                    mysqli_commit($conn);
+                    $eoi_number = $new_id;
+                } else {
+                    mysqli_rollback($conn);
+                    $errors[] = "Failed to save your skills. Please try again.";
+                }
             } else {
+                mysqli_rollback($conn);
                 $errors[] = "Failed to save your application. Please try again.";
             }
             mysqli_stmt_close($stmt);
@@ -228,7 +277,7 @@ include "nav.inc";
         <div class="form-message">
           <ul>
             <?php foreach ($errors as $error): ?>
-              <li><?php echo $error; ?></li>
+              <li><?php echo htmlspecialchars($error); ?></li>
             <?php endforeach; ?>
           </ul>
         </div>
