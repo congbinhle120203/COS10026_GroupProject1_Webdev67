@@ -69,7 +69,7 @@ if (!$conn) { echo '<p class="db-notice">...</p>'; }
 - Print every value from the database or the user with `e()` (`htmlspecialchars`).
 - Put your `CREATE TABLE` and starting rows in your section of `database/webdev67_db.sql`.
 - Messages: use the shared CSS classes `.db-notice` and `.form-message`.
-- **Changing the database file:** `git pull`, edit `database/webdev67_db.sql` **by hand** in your own section, import it in phpMyAdmin to test, then commit only that file. Do not export from phpMyAdmin and paste over the file: it removes other members' tables or adds test rows. The team leader exports the whole database once before submitting.
+- **Changing the database file:** `git pull`, edit `database/webdev67_db.sql` **by hand** in your own section, import it in phpMyAdmin to test, then commit only that file. Do not export from phpMyAdmin and paste over the file: it removes other members' tables or adds test rows. This hand-written file is the one we submit.
 
 **3. Team rules (lessons from Part 1)**
 
