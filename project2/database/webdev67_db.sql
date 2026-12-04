@@ -17,7 +17,7 @@
 -- section (DROP TABLE IF EXISTS, CREATE TABLE, INSERT). Import it to test,
 -- then commit only this file. Do not paste a phpMyAdmin export over it:
 -- that would remove other members' tables or add test rows.
--- Before submitting, the team leader exports the whole database once.
+-- This hand-written file is the one we submit (tested on an empty database).
 --
 -- GenAI: Claude (Anthropic) wrote guide comments and reviewed my SQL; I wrote the tables and data. Prompt: "Guide me through the home page and jobs tables, then review my SQL"
 -- ==========================================================================
@@ -347,22 +347,22 @@ INSERT INTO member_tasks (member_id, part, task_text, sort_order) VALUES
 -- An
 (2, 1, 'Owns about.html', 1),
 (2, 1, 'Collects each member first-language quote with its English translation', 2),
-(2, 2, 'Owns about.php and loads it from MySQL (members, quotes, member_tasks)', 1),
-(2, 2, 'Builds the staff login and logout: hashed password, prepared statement, 3-attempt lock, session', 2),
-(2, 2, 'Creates the users table', 3),
+(2, 2, 'Owns about.php: loads members, quotes and contributions from MySQL with a JOIN', 1),
+(2, 2, 'Normalised the old about table into members, quotes and member_tasks (1NF)', 2),
+(2, 2, 'Builds the staff login and logout: users table, hashed password, prepared statement, 3-attempt lock, new session ID after login', 3),
 (2, 2, 'Documentation lead: meeting minutes, README and slides', 4),  
 -- Huy
 (3, 1, 'Owns jobs.html', 1),
 (3, 1, 'Writes the Aboriginal and Torres Strait Islander inclusion statement and places it on the site', 2),
 (3, 1, 'Posts group questions on the Canvas discussion board', 3),
-(3, 2, 'Owns jobs.php: job listings loaded from MySQL', 1),
+(3, 2, 'Owns jobs.php: job listings from three tables, a search bar and the number of applications for each job', 1),
 (3, 2, 'Builds the job_responsibilities and job_requirements tables', 2),
-(3, 2, 'manage.php: lists all EOIs, by job reference and by applicant name (RWP-161)', 3),
-(3, 2, 'manage.php: manager chooses the sort field, using an allow-list (RWP-163)', 4),
+(3, 2, 'manage.php: lists EOIs by job reference, applicant name and status, with a status summary and a details view (RWP-161)', 3),
+(3, 2, 'manage.php: manager chooses the sort field and direction, using an allow-list (RWP-163)', 4),
 -- Duy
 (4, 1, 'Owns apply.html', 1),
 (4, 1, 'Tests every validation rule', 2),
-(4, 2, 'Owns apply.php and process_eoi.php: server-side validation and prepared INSERT', 1),
-(4, 2, 'Builds the eoi table, with a sticky form and a duplicate application check', 2),
+(4, 2, 'Owns apply.php and process_eoi.php: server-side validation, postcode and state check, prepared INSERT', 1),
+(4, 2, 'Builds the eoi and eoi_skills tables (1NF, date of birth as DATE), with a sticky form and a duplicate application check', 2),
 (4, 2, 'manage.php: delete all EOIs by job reference (with confirm step) and change EOI status (RWP-162)', 3),
 (4, 2, 'QA and Database lead: reviews pull requests and keeps one clean SQL file', 4);
