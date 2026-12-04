@@ -141,6 +141,8 @@ include "nav.inc";
             <label for="html"><input type="checkbox" id="html" name="skills[]" value="html" <?php skill_checked('html'); ?>>HTML</label>
             <label for="css"><input type="checkbox" id="css" name="skills[]" value="css" <?php skill_checked('css'); ?>>CSS</label>
             <label for="js"><input type="checkbox" id="js" name="skills[]" value="js" <?php skill_checked('js'); ?>>Javascript</label>
+            <label for="python"><input type="checkbox" id="python" name="skills[]" value="python" <?php skill_checked('python'); ?>>Python</label>
+            <label for="sql"><input type="checkbox" id="sql" name="skills[]" value="sql" <?php skill_checked('sql'); ?>>SQL</label>
 
             <p class="full-width">
               <label for="other_skills">Other Skills</label>

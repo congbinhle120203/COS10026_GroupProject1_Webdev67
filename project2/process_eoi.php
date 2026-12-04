@@ -66,7 +66,7 @@ if (isset($_POST['skills']) && is_array($_POST['skills'])) {
     }
 }
 // keep only the skills offered on the form, once each
-$skills_list = array_values(array_unique(array_intersect($skills_list, ['html', 'css', 'js'])));
+$skills_list = array_values(array_unique(array_intersect($skills_list, ['html', 'css', 'js', 'python', 'sql'])));
 
 // iii. Check every Part 1 rule on the server
 $errors = [];
