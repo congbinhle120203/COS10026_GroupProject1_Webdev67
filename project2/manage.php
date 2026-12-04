@@ -88,8 +88,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 if (mysqli_stmt_execute($stmt)) {
                     $deleted = mysqli_stmt_affected_rows($stmt);
                     mysqli_stmt_close($stmt);
-                    // next EOI number = highest remaining EOInumber + 1
-                    mysqli_query($conn, "ALTER TABLE eoi AUTO_INCREMENT = 1");
                     $msg = "Deleted $deleted EOI(s) for job $del_ref.";
                 } else {
                     mysqli_stmt_close($stmt);
