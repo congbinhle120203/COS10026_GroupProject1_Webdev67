@@ -17,7 +17,7 @@
 -- section (DROP TABLE IF EXISTS, CREATE TABLE, INSERT). Import it to test,
 -- then commit only this file. Do not paste a phpMyAdmin export over it:
 -- that would remove other members' tables or add test rows.
--- Before submitting, the team leader exports the whole database once.
+-- This hand-written file is the one we submit (tested on an empty database).
 --
 -- GenAI: Claude (Anthropic) wrote guide comments and reviewed my SQL; I wrote the tables and data. Prompt: "Guide me through the home page and jobs tables, then review my SQL"
 -- ==========================================================================
