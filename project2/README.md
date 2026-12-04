@@ -114,9 +114,10 @@ To add or change a table, edit `database/webdev67_db.sql` by hand in your own se
 | Multi-word job search that also searches responsibilities and requirements (subqueries), with sorting and highlighted matches | `search.php` | Binh |
 | Home page values calculated in SQL (`SUM`, `COUNT`); page still loads with a notice if MySQL is down | `index.php`, `functions.inc` | Binh |
 | `.htaccess` blocks direct access to `.inc`, `.sql` and `.md` files | `.htaccess` | Binh |
-| Number of applications shown on each job | `jobs.php` | Huy |
+| Number of applications shown on each job; search bar on the Jobs page | `jobs.php` | Huy |
 | Status filter, sort direction, results summary by status, details view for each EOI | `manage.php` | Huy |
 | Sticky form after an error, duplicate application check, postcode must match the state | `apply.php`, `process_eoi.php` | Duy |
+| Skills stored in `eoi_skills` (one row per skill) and date of birth stored as `DATE`, so the database is in 3NF | `process_eoi.php`, `manage.php`, SQL | Duy |
 | Account locks for 2 minutes after 3 wrong passwords; session ID regenerated after login | `login.php` | An |
 | About table normalised into `members`, `quotes` and `member_tasks` (1NF) | `about.php`, SQL | An |
 
