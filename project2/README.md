@@ -30,7 +30,7 @@ project2/
 ├── apply.php        Application form, posts to process_eoi.php                       (Duy)
 ├── process_eoi.php  Server-side validation, saves an EOI, shows the EOI number       (Duy)
 ├── manage.php       Manager page: list, filter and sort EOIs (Huy); delete and status (Duy)
-├── about.php        Team members and contributions from the about table              (An)
+├── about.php        Team members, quotes and contributions from MySQL (JOIN)         (An)
 ├── login.php        Staff login page to the manage page                              (An)
 ├── logout.php       Log out for the manage page that returns to the log in page      (An)
 ├── header.inc       <head> and opening <body>, set by page variables
@@ -39,7 +39,7 @@ project2/
 ├── functions.inc    Shared helpers: db_connect, db_fetch_rows, clean_input, e
 ├── settings.php     Database connection settings
 ├── .htaccess        Blocks direct access to .inc, .sql and .md files; no folder listing
-├── TODO.md          Task list used during Part 2
+├── TODO.md          Task list and review notes used during Part 2 (all done)
 ├── database/
 │   └── webdev67_db.sql   Creates the database, tables and starting data
 ├── images/          Images used in page content
@@ -86,11 +86,11 @@ $conn = db_connect($host, $user, $pwd, $sql_db);   // false if MySQL is down
 | `faqs` | Home page FAQ | Binh |
 | `jobs` | Home page featured roles, `search.php`, `jobs.php` | core fields Binh, page Huy |
 | `job_responsibilities`, `job_requirements` | `jobs.php`, `search.php` (one job has many items, `job_ref` foreign key) | Huy |
-| `eoi` | `process_eoi.php`(creates it if missing), `manage.php` | Duy |
+| `eoi`, `eoi_skills` | `process_eoi.php` (creates them if missing), `manage.php` (one EOI has many skills, `EOInumber` foreign key) | Duy |
 | `users` | Login for `manage.php` | An |
 | `members`, `member_tasks`, `quotes` | `about.php` member contributions | An |
 
-To add or change a table, edit `database/webdev67_db.sql` by hand in your own section, import it to test, and commit only that file. Do not paste a phpMyAdmin export over it. Before submitting, the team leader exports the whole database once.
+To add or change a table, edit `database/webdev67_db.sql` by hand in your own section, import it to test, and commit only that file. Do not paste a phpMyAdmin export over it. The submitted file is this hand-written script, tested by importing it into an empty database.
 
 ---
 
@@ -114,9 +114,10 @@ To add or change a table, edit `database/webdev67_db.sql` by hand in your own se
 | Multi-word job search that also searches responsibilities and requirements (subqueries), with sorting and highlighted matches | `search.php` | Binh |
 | Home page values calculated in SQL (`SUM`, `COUNT`); page still loads with a notice if MySQL is down | `index.php`, `functions.inc` | Binh |
 | `.htaccess` blocks direct access to `.inc`, `.sql` and `.md` files | `.htaccess` | Binh |
-| Number of applications shown on each job | `jobs.php` | Huy |
+| Number of applications shown on each job; search bar on the Jobs page | `jobs.php` | Huy |
 | Status filter, sort direction, results summary by status, details view for each EOI | `manage.php` | Huy |
 | Sticky form after an error, duplicate application check, postcode must match the state | `apply.php`, `process_eoi.php` | Duy |
+| Skills stored in `eoi_skills` (one row per skill) and date of birth stored as `DATE`, so the database is in 3NF | `process_eoi.php`, `manage.php`, SQL | Duy |
 | Account locks for 2 minutes after 3 wrong passwords; session ID regenerated after login | `login.php` | An |
 | About table normalised into `members`, `quotes` and `member_tasks` (1NF) | `about.php`, SQL | An |
 
@@ -141,9 +142,9 @@ Feedback from our tutor at the Week 11 interview, and what we changed:
 | Member | Student ID | Part 2 work |
 |---|---|---|
 | **Le Cong Binh** (Team Leader) | 106419738 | Folder structure, shared includes, `settings.php`, `functions.inc`, database script, `index.php`, `search.php` |
-| **Bach Gia Huy** | 106395993 | `jobs.php` (with search bar), `job_responsibilities` and `job_requirements` tables, `manage.php` listing, filters and sorting |
-| **Pham Duc Duy** | 106684662 | `apply.php`, `process_eoi.php`, `eoi` table, `manage.php` delete and status change |
-| **Vu Duc Thai An** | 106909446 | `users` table, `login.php`, `logout.php`, `about.php` and its normalised tables |
+| **Bach Gia Huy** | 106395993 | `jobs.php` (with search bar), `job_responsibilities` and `job_requirements` tables, `manage.php` listing, filters, sorting, status summary and details view |
+| **Pham Duc Duy** | 106684662 | `apply.php`, `process_eoi.php`, `eoi` and `eoi_skills` tables, `manage.php` delete and status change |
+| **Vu Duc Thai An** | 106909446 | `users` table, `login.php`, `logout.php`, `about.php` and its normalised tables (`members`, `quotes`, `member_tasks`) |
 
 Project board (Jira, key `RWP`, label `part2`): https://defesttosiro.atlassian.net/jira/software/projects/RWP/boards/2/backlog
 

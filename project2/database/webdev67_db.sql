@@ -17,7 +17,7 @@
 -- section (DROP TABLE IF EXISTS, CREATE TABLE, INSERT). Import it to test,
 -- then commit only this file. Do not paste a phpMyAdmin export over it:
 -- that would remove other members' tables or add test rows.
--- Before submitting, the team leader exports the whole database once.
+-- This hand-written file is the one we submit (tested on an empty database).
 --
 -- GenAI: Claude (Anthropic) wrote guide comments and reviewed my SQL; I wrote the tables and data. Prompt: "Guide me through the home page and jobs tables, then review my SQL"
 -- ==========================================================================
@@ -88,7 +88,9 @@ INSERT INTO faqs (question, answer, sort_order) VALUES
   ('Can I apply for more than one role?',
    'You can. Submit one application form for each job reference number.', 3),
   ('What happens after I apply?',
-   'You receive an EOI number straight away. Our HR team reviews every application and moves it from New to Current when you are shortlisted.', 4);
+   'You receive an EOI number straight away. Our HR team reviews every application and moves it from New to Current when you are shortlisted.', 4),
+  ('How is my application data stored?',
+   'Your application is saved in our database and can only be viewed by HR staff after they log in. Staff passwords are stored as secure hashes, and we only use your details to assess your application.', 5);
 
 
 -- 3. JOBS TABLE (core fields) -----------------------------------------------
@@ -123,7 +125,17 @@ INSERT INTO jobs (job_ref, title, location, salary_min, salary_max, super_rate, 
    92000, 115000, 10.5, 'Head of Grid & Digital Operations',
    'Connect and monitor community batteries so regional networks stay reliable and secure.',
    'Lead the digital integration, SCADA telemetry configuration, and cybersecurity compliance of 5MWh-20MWh community battery energy storage systems (BESS) across regional distribution networks.',
-   TRUE, '2026-10-20');
+   TRUE, '2026-10-20'),
+  ('SCE03', 'Junior Web Support Officer', 'Bendigo, Vic',
+   62000, 72000, 10.5, 'Digital Services Team Lead',
+   'Keep our member portal running smoothly and help members who have trouble logging in or reading their energy data.',
+   'Support the day-to-day running of the member portal and careers website, fix content and layout issues, and answer technical questions from members and staff. This is an entry-level role with structured training and mentoring from senior developers.',
+   FALSE, '2026-11-01'),
+  ('SCE04', 'Energy Data Analyst', 'Hawthorn, Vic (Hybrid)',
+   88000, 110000, 10.5, 'Head of Grid & Digital Operations',
+   'Turn solar and battery data into clear reports that help the co-op plan new community projects.',
+   'Analyse generation, storage and consumption data from our solar farms and community batteries, build dashboards for members and the board, and forecast demand to guide where the co-op invests next.',
+   TRUE, '2026-11-15');
 
 
 
@@ -146,7 +158,17 @@ INSERT INTO job_responsibilities (job_ref, sort_order, item_text) VALUES
   ('SCE02', 1, 'Configure and test DNP3, Modbus, and IEC 61850 communications between site controllers and control room SCADA.'),
   ('SCE02', 2, 'Monitor real-time inverter and battery management system (BMS) diagnostics to maximise system uptime.'),
   ('SCE02', 3, 'Automate regulatory reporting and grid performance validation using Python scripts.'),
-  ('SCE02', 4, 'Coordinate secure remote-access protocols and network segmentation with the cloud infrastructure team.');
+  ('SCE02', 4, 'Coordinate secure remote-access protocols and network segmentation with the cloud infrastructure team.'),
+
+  ('SCE03', 1, 'Update pages and fix layout or accessibility issues on the member portal and careers website.'),
+  ('SCE03', 2, 'Answer support requests from members about logging in and reading their energy data.'),
+  ('SCE03', 3, 'Test new features on desktop and mobile before release and report bugs clearly.'),
+  ('SCE03', 4, 'Keep help pages and internal how-to guides up to date.'),
+
+  ('SCE04', 1, 'Clean and combine data from solar farms, community batteries and smart meters.'),
+  ('SCE04', 2, 'Build dashboards and monthly reports for members and the board.'),
+  ('SCE04', 3, 'Forecast energy demand to help plan new solar and battery projects.'),
+  ('SCE04', 4, 'Work with grid engineers to check data quality and explain unusual results.');
 
 
 
@@ -173,7 +195,18 @@ INSERT INTO job_requirements (job_ref, req_type, item_text) VALUES
   ('SCE02', 'Essential',  '3+ years of experience with industrial telemetry protocols, SCADA systems, or IoT edge gateways.'),
   ('SCE02', 'Essential',  'Strong proficiency in Linux networking, firewalls, and Python data scripting.'),
   ('SCE02', 'Preferable', 'Prior experience commissioning solar farms or utility/community battery storage (BESS).'),
-  ('SCE02', 'Preferable', 'Working knowledge of the Australian Energy Sector Cyber Security Framework (AESCSF).');
+  ('SCE02', 'Preferable', 'Working knowledge of the Australian Energy Sector Cyber Security Framework (AESCSF).'),
+
+  ('SCE03', 'Essential',  'Diploma or degree in IT, or currently completing one.'),
+  ('SCE03', 'Essential',  'Working knowledge of HTML, CSS and basic PHP or JavaScript.'),
+  ('SCE03', 'Essential',  'Clear written communication and patience when helping non-technical users.'),
+  ('SCE03', 'Preferable', 'Experience with a content management system or help-desk software.'),
+
+  ('SCE04', 'Essential',  'Degree in Data Science, Statistics, Engineering or a related field.'),
+  ('SCE04', 'Essential',  '2+ years of experience with SQL and Python or R for data analysis.'),
+  ('SCE04', 'Essential',  'Experience building dashboards in Power BI, Tableau or a similar tool.'),
+  ('SCE04', 'Preferable', 'Interest in renewable energy, or experience with energy or utility data.'),
+  ('SCE04', 'Preferable', 'Familiarity with forecasting or time-series methods.');
 
 
 -- 4. EOI TABLE      -> Duy (apply.php / process_eoi.php)
@@ -238,7 +271,11 @@ VALUES ('admin', '$2y$12$/D1lmq06FS9VWsaysgN53.VLQVUEoKagnvl2vmZvIrQT6.tmalki.')
 --   members  -    one row per person (name, student id, role, short name)
 --   quotes   -    one row per quote (a member can have more than one)
 --   member_tasks - one row per task, so nothing is stored as "a|b|c" lists
--- GenAI: assisted by Claude (Anthropic), reviewed and tested by me. Prompt: "Normalise the about table into members, quotes and member_tasks"
+-- The structure was normalised by hand by me, Claude (Anthropic) was used to make changes to the SQL code
+-- to match the new normalised tables structure. I also commented on some bits of the code where I don't understand so that
+-- the code is clear and understandable.
+-- GenAI: assisted by Claude (Anthropic), reviewed and tested by me.
+-- Prompt: "Normalise the about table to match the normalised table. members, quotes and member_tasks."
 
 -- Drop Children first, parent last.
 -- FOREIGN KEY is a pointer, MySQL won't drop the parent while children still point at it.
@@ -310,22 +347,22 @@ INSERT INTO member_tasks (member_id, part, task_text, sort_order) VALUES
 -- An
 (2, 1, 'Owns about.html', 1),
 (2, 1, 'Collects each member first-language quote with its English translation', 2),
-(2, 2, 'Owns about.php and loads it from MySQL (members, quotes, member_tasks)', 1),
-(2, 2, 'Builds the staff login and logout: hashed password, prepared statement, 3-attempt lock, session', 2),
-(2, 2, 'Creates the users table', 3),
+(2, 2, 'Owns about.php: loads members, quotes and contributions from MySQL with a JOIN', 1),
+(2, 2, 'Normalised the old about table into members, quotes and member_tasks (1NF)', 2),
+(2, 2, 'Builds the staff login and logout: users table, hashed password, prepared statement, 3-attempt lock, new session ID after login', 3),
 (2, 2, 'Documentation lead: meeting minutes, README and slides', 4),  
 -- Huy
 (3, 1, 'Owns jobs.html', 1),
 (3, 1, 'Writes the Aboriginal and Torres Strait Islander inclusion statement and places it on the site', 2),
 (3, 1, 'Posts group questions on the Canvas discussion board', 3),
-(3, 2, 'Owns jobs.php: job listings loaded from MySQL', 1),
+(3, 2, 'Owns jobs.php: job listings from three tables, a search bar and the number of applications for each job', 1),
 (3, 2, 'Builds the job_responsibilities and job_requirements tables', 2),
-(3, 2, 'manage.php: lists all EOIs, by job reference and by applicant name (RWP-161)', 3),
-(3, 2, 'manage.php: manager chooses the sort field, using an allow-list (RWP-163)', 4),
+(3, 2, 'manage.php: lists EOIs by job reference, applicant name and status, with a status summary and a details view (RWP-161)', 3),
+(3, 2, 'manage.php: manager chooses the sort field and direction, using an allow-list (RWP-163)', 4),
 -- Duy
 (4, 1, 'Owns apply.html', 1),
 (4, 1, 'Tests every validation rule', 2),
-(4, 2, 'Owns apply.php and process_eoi.php: server-side validation and prepared INSERT', 1),
-(4, 2, 'Builds the eoi table, with a sticky form and a duplicate application check', 2),
+(4, 2, 'Owns apply.php and process_eoi.php: server-side validation, postcode and state check, prepared INSERT', 1),
+(4, 2, 'Builds the eoi and eoi_skills tables (1NF, date of birth as DATE), with a sticky form and a duplicate application check', 2),
 (4, 2, 'manage.php: delete all EOIs by job reference (with confirm step) and change EOI status (RWP-162)', 3),
 (4, 2, 'QA and Database lead: reviews pull requests and keeps one clean SQL file', 4);
